@@ -1118,7 +1118,7 @@ function pickPrize(prizes) {
 
 function spinWheel() {
   const prize = pickPrize(state.sessionPrizes);
-  const prizeIdx = PRIZES.indexOf(prize);
+  const prizeIdx = PRIZES.findIndex(p => p.label === prize.label);
   const segAngle = (Math.PI * 2) / PRIZES.length;
   const TAU = Math.PI * 2;
 
