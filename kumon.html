@@ -284,6 +284,70 @@
     box-shadow: 0 4px 20px rgba(34,197,94,0.4);
   }
 
+  /* ── RESPONSIVE ── */
+  @media (min-width: 600px) {
+    body { padding: 32px 24px; align-items: flex-start; }
+    .screen { max-width: 680px; }
+
+    /* Select */
+    .title { font-size: 3rem; }
+    .subtitle { font-size: 1.3rem; margin-bottom: 44px; }
+    .players { gap: 32px; }
+    .player-wrap { max-width: 240px; }
+    .player-btn { padding: 44px 24px; font-size: 1.5rem; gap: 18px; }
+    .player-btn .money-badge { font-size: 1.1rem; padding: 6px 18px; }
+
+    /* Exercise */
+    .header { margin-bottom: 28px; }
+    .back-btn { padding: 10px 18px; font-size: 1.1rem; }
+    .pause-btn { padding: 10px 14px; font-size: 1.1rem; }
+    .progress-bar { height: 14px; margin-bottom: 40px; }
+    .question-card { padding: 56px 56px; margin-bottom: 28px; }
+    .question-num { font-size: 1.1rem; margin-bottom: 20px; }
+    .feedback-emoji { font-size: 3.5rem; height: 3.5rem; margin-bottom: 12px; }
+    .question-text { font-size: clamp(4rem, 9vw, 6rem); margin-bottom: 16px; }
+    .answer-input { width: 220px; font-size: 3.5rem; padding: 22px; border-radius: 20px; }
+    .submit-btn { padding: 22px; font-size: 1.5rem; }
+    .score-box { padding: 16px 36px; }
+    .score-box .val { font-size: 2.4rem; }
+    .score-box .lbl { font-size: 0.95rem; }
+
+    /* Wheel */
+    .wheel-title { font-size: 2.4rem; }
+    .wheel-subtitle { font-size: 1.1rem; margin-bottom: 32px; }
+    .spin-btn { padding: 22px 72px; font-size: 1.6rem; }
+    .prize-amount { font-size: 4rem; }
+    .prize-reveal { padding: 32px; }
+    .continue-btn { padding: 20px 56px; font-size: 1.2rem; }
+
+    /* Profile */
+    .profile-card { padding: 48px; }
+    .profile-name { font-size: 2.4rem; }
+    .profile-money { font-size: 3.4rem; margin: 20px 0; }
+    .stat-box { padding: 20px 12px; }
+    .stat-box .num { font-size: 2rem; }
+    .stat-box .label { font-size: 0.85rem; }
+    .play-again-btn { padding: 22px; font-size: 1.4rem; }
+
+    /* Stats */
+    .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    .kpi-val { font-size: 2.4rem; }
+    .kpi-lbl { font-size: 0.8rem; }
+    .chart-card { padding: 28px; }
+    .problem-sum { font-size: 1.6rem; }
+    .problem-badge { font-size: 0.85rem; padding: 6px 14px; }
+
+    /* Pause overlay */
+    .pause-icon { font-size: 9rem; }
+    .resume-btn { padding: 22px 72px; font-size: 1.5rem; }
+  }
+
+  @media (min-width: 900px) {
+    body { align-items: center; }
+    .screen { max-width: 800px; }
+    .question-text { font-size: clamp(5rem, 8vw, 7rem); }
+  }
+
   /* SNOW */
   .snowflake {
     position: fixed; top: -30px; pointer-events: none; z-index: 1;
@@ -821,6 +885,7 @@ function endSession() {
 
 function goToWheel(summary) {
   document.getElementById('wheel-session-summary').textContent = summary;
+  resizeWheelCanvas();
   drawWheel(state.wheelAngle);
   document.getElementById('prize-reveal').classList.remove('show');
   document.getElementById('spin-btn').disabled = false;
@@ -829,6 +894,13 @@ function goToWheel(summary) {
 }
 
 // ── WHEEL ────────────────────────────────────────────────────────────────────
+
+function resizeWheelCanvas() {
+  const canvas = document.getElementById('wheelCanvas');
+  const size = Math.min(window.innerWidth >= 600 ? 400 : 300, window.innerWidth - 64);
+  canvas.width = size;
+  canvas.height = size;
+}
 
 function drawWheel(offsetAngle) {
   const canvas = document.getElementById('wheelCanvas');
@@ -1238,8 +1310,10 @@ function startSnow() {
 document.getElementById('paula-avatar').innerHTML = dogAvatarSVG(PLAYER_COLLAR.paula);
 document.getElementById('lucia-avatar').innerHTML = dogAvatarSVG(PLAYER_COLLAR.lucia);
 loadData();
+resizeWheelCanvas();
 drawWheel(0);
 startSnow();
+window.addEventListener('resize', () => { resizeWheelCanvas(); drawWheel(state.wheelAngle); });
 </script>
 </body>
 </html>
