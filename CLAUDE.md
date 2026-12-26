@@ -63,6 +63,15 @@ App de práctica matemática con gamificación (ruleta de premios) para las hija
 ## Progresión de niveles
 Ver `docs/levels.md` para el plan completo.
 
+### Cambiar el nivel de una jugadora (manual vía Firebase)
+```bash
+curl -X PATCH \
+  "https://kumon-35df7-default-rtdb.europe-west1.firebasedatabase.app/kumon/lucia.json" \
+  -H "Content-Type: application/json" \
+  -d '{"level":"carry","mistakes":{},"slow":{}}'
+```
+El PATCH actualiza solo esos campos. Resetear `mistakes` y `slow` al subir de nivel — son específicos de cada nivel.
+
 ## Notas técnicas importantes
 - AudioContext se inicializa dentro de un gesto del usuario (iOS lo requiere)
 - `input.focus()` debe llamarse síncronamente en el handler del botón para mantener el teclado en iOS
