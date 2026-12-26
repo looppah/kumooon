@@ -602,6 +602,8 @@ async function loadData() {
       if (pd.sessions_log && !Array.isArray(pd.sessions_log))
         pd.sessions_log = Object.values(pd.sessions_log);
       if (!pd.sessions_log) pd.sessions_log = [];
+      if (!pd.mistakes) pd.mistakes = {};
+      if (!pd.slow) pd.slow = {};
     }
   } catch {
     state.data = { paula: { ...DEFAULT_PLAYER }, lucia: { ...DEFAULT_PLAYER } };
