@@ -590,6 +590,7 @@ let state = {
   pausedElapsed: 0,
   sessionSnapshot: null,
   sessionPenalty: 0,
+  sessionPrizes: null,
 };
 
 // ── DATA ────────────────────────────────────────────────────────────────────
@@ -910,10 +911,23 @@ function endSession() {
   }
 
   state.sessionSnapshot = null;
-  pd.money = +(pd.money + state.sessionPenalty).toFixed(2); // devolver penalización al completar
+  pd.money = +(pd.money + state.sessionPenalty).toFixed(2);
   state.sessionPenalty = 0;
+
+  // Ajustar premios según rendimiento de esta sesión vs histórico
+  // (usar el log sin la sesión recién añadida como baseline)
+  const prevLog = pd.sessions_log.slice(0, -1);
+  state.sessionPrizes = buildAdjustedPrizes(accuracy, prevLog);
+
   saveData();
-  goToWheel(`${state.sessCorrect} aciertos y ${state.sessWrong} errores — ¡gira para ganar dinero!`);
+
+  const deficit = prevLog.length
+    ? Math.max(0, prevLog.slice(-5).reduce((s,e) => s+e.accuracy,0) / Math.min(prevLog.length,5) - accuracy)
+    : 0;
+  const perfMsg = deficit >= 20 ? ' 😬 Sesión floja — premios reducidos'
+                : deficit >= 10 ? ' 😐 Puede mejorar — premios algo reducidos'
+                : ' 🌟 ¡Buena sesión!';
+  goToWheel(`${state.sessCorrect} aciertos y ${state.sessWrong} errores —${perfMsg}`);
 }
 
 function goToWheel(summary) {
@@ -1025,18 +1039,43 @@ function drawWheel(offsetAngle) {
   ctx.fillStyle = '#FFD700'; ctx.fill();
 }
 
-function pickPrize() {
+function buildAdjustedPrizes(sessionAccuracy, sessionsLog) {
+  // Media de las últimas 5 sesiones como referencia (sin incluir la actual)
+  const recent = (sessionsLog || []).slice(-5);
+  const baseline = recent.length
+    ? recent.reduce((s, e) => s + e.accuracy, 0) / recent.length
+    : 95;
+
+  // Déficit: cuánto peor ha sido esta sesión respecto a la media (0–30 pp)
+  const deficit = Math.max(0, Math.min(30, baseline - sessionAccuracy));
+
+  // Factor de penalización 0 (sin penalización) → 1 (máxima penalización)
+  const penalty = deficit / 30;
+
+  // Premios grandes (≥50c) pierden hasta un 90% de probabilidad
+  const adjusted = PRIZES.map(p => ({
+    ...p,
+    prob: p.value >= 0.50 ? p.prob * (1 - penalty * 0.90) : p.prob
+  }));
+
+  // Renormalizar para que sumen 1
+  const total = adjusted.reduce((s, p) => s + p.prob, 0);
+  return adjusted.map(p => ({ ...p, prob: p.prob / total }));
+}
+
+function pickPrize(prizes) {
+  const pool = prizes || PRIZES;
   const r = Math.random();
   let cum = 0;
-  for (const p of PRIZES) {
+  for (const p of pool) {
     cum += p.prob;
     if (r < cum) return p;
   }
-  return PRIZES[0];
+  return pool[0];
 }
 
 function spinWheel() {
-  const prize = pickPrize();
+  const prize = pickPrize(state.sessionPrizes);
   const prizeIdx = PRIZES.indexOf(prize);
   const segAngle = (Math.PI * 2) / PRIZES.length;
   const TAU = Math.PI * 2;
