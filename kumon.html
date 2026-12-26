@@ -527,8 +527,14 @@ async function loadData() {
     const r = await fetch(FIREBASE_URL);
     const json = await r.json();
     state.data = json || {};
-    if (!state.data.paula) state.data.paula = { ...DEFAULT_PLAYER };
-    if (!state.data.lucia) state.data.lucia = { ...DEFAULT_PLAYER };
+    for (const player of ['paula', 'lucia']) {
+      if (!state.data[player]) state.data[player] = { ...DEFAULT_PLAYER };
+      const pd = state.data[player];
+      // Firebase convierte arrays a objetos {0:{},1:{}} — los revertimos
+      if (pd.sessions_log && !Array.isArray(pd.sessions_log))
+        pd.sessions_log = Object.values(pd.sessions_log);
+      if (!pd.sessions_log) pd.sessions_log = [];
+    }
   } catch {
     state.data = { paula: { ...DEFAULT_PLAYER }, lucia: { ...DEFAULT_PLAYER } };
   }
