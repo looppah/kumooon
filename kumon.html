@@ -770,12 +770,13 @@ function goHome() {
   show('screen-select');
 }
 
-function selectPlayer(name) {
+async function selectPlayer(name) {
   state.player = name;
-  startSession();
+  await startSession();
 }
 
-function startSession() {
+async function startSession() {
+  await loadData();
   const pd = state.data[state.player];
   state.sessionSnapshot = JSON.parse(JSON.stringify(pd));
   // Penalización por abandonar: se descuenta ahora y se devuelve al terminar
