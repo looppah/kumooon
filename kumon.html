@@ -223,8 +223,14 @@
   .level-badge {
     font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 50px;
     background: rgba(255,255,255,0.1); color: var(--muted); border: 1px solid var(--border);
-    white-space: nowrap;
+    white-space: nowrap; margin-left: auto;
   }
+  .stats-filter-btn {
+    font-size: 0.8rem; font-weight: 600; padding: 6px 14px; border-radius: 50px;
+    border: 1px solid var(--border); background: none; color: var(--muted); cursor: pointer;
+    transition: all 0.15s;
+  }
+  .stats-filter-btn.active { background: var(--card); color: var(--text); border-color: #555; }
   .kpi-grid {
     display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
   }
@@ -500,6 +506,10 @@
       <button class="back-btn" id="stats-back-btn">← Volver</button>
       <div class="stats-player-label" id="stats-player-label"></div>
       <span class="level-badge" id="stats-level-badge"></span>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:4px">
+      <button class="stats-filter-btn active" id="filter-all"    onclick="setStatsFilter('all')">Todo el historial</button>
+      <button class="stats-filter-btn"        id="filter-level"  onclick="setStatsFilter('level')">Este nivel</button>
     </div>
     <div class="kpi-grid">
       <div class="kpi-card">
@@ -1320,14 +1330,27 @@ function togglePause() {
 
 function showStatsFromProfile() { showStats(state.player, 'screen-profile'); }
 
+let _statsPlayer = null, _statsBack = 'screen-select', _statsFilter = 'all';
+
+function setStatsFilter(f) {
+  _statsFilter = f;
+  document.getElementById('filter-all').classList.toggle('active', f === 'all');
+  document.getElementById('filter-level').classList.toggle('active', f === 'level');
+  showStats(_statsPlayer, _statsBack);
+}
+
 function showStats(player, backTo = 'screen-select') {
+  _statsPlayer = player; _statsBack = backTo;
   const pd = state.data[player];
   const color = PLAYER_COLLAR[player];
   const currentLevel = pd.level || 'basic';
   const levelInfo = LEVEL_LABELS[currentLevel] || LEVEL_LABELS.basic;
 
-  // Filter sessions by current level (entries without level field → 'basic')
-  const log = (pd.sessions_log || []).filter(s => (s.level || 'basic') === currentLevel);
+  // Filter by level or show all
+  const allLog = pd.sessions_log || [];
+  const log = _statsFilter === 'level'
+    ? allLog.filter(s => (s.level || 'basic') === currentLevel)
+    : allLog;
 
   // Back button destination
   document.getElementById('stats-back-btn').onclick = () => show(backTo);
