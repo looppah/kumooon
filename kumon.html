@@ -589,6 +589,7 @@ let state = {
   isPaused: false,
   pausedElapsed: 0,
   sessionSnapshot: null,
+  sessionPenalty: 0,
 };
 
 // ── DATA ────────────────────────────────────────────────────────────────────
@@ -713,8 +714,12 @@ function show(id) {
 
 function goHome() {
   if (state.sessionSnapshot) {
+    const penalizedMoney = state.data[state.player].money; // ya tiene el descuento
     state.data[state.player] = state.sessionSnapshot;
+    state.data[state.player].money = penalizedMoney; // mantener la penalización
     state.sessionSnapshot = null;
+    state.sessionPenalty = 0;
+    updateBadges();
   }
   show('screen-select');
 }
@@ -727,6 +732,11 @@ function selectPlayer(name) {
 function startSession() {
   const pd = state.data[state.player];
   state.sessionSnapshot = JSON.parse(JSON.stringify(pd));
+  // Penalización por abandonar: se descuenta ahora y se devuelve al terminar
+  const penalty = Math.min(+(pd.money || 0), 0.10);
+  state.sessionPenalty = penalty;
+  pd.money = +(pd.money - penalty).toFixed(2);
+  saveData();
   state.questions = generateQuestions(pd);
   state.currentQ = 0;
   state.sessCorrect = 0;
@@ -899,7 +909,9 @@ function endSession() {
     pd.last_played = today;
   }
 
-  state.sessionSnapshot = null; // sesión completada — no revertir si vuelven al inicio
+  state.sessionSnapshot = null;
+  pd.money = +(pd.money + state.sessionPenalty).toFixed(2); // devolver penalización al completar
+  state.sessionPenalty = 0;
   saveData();
   goToWheel(`${state.sessCorrect} aciertos y ${state.sessWrong} errores — ¡gira para ganar dinero!`);
 }
