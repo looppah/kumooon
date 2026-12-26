@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kumon - Paula y Lucía</title>
+<style>
+  :root {
+    --paula: #FF6B9D;
+    --lucia: #A78BFA;
+    --bg: #0A0A0A;
+    --card: #1A1A1A;
+    --shadow: 0 4px 20px rgba(0,0,0,0.5);
+    --radius: 20px;
+    --text: #F0F0F0;
+    --muted: #888;
+    --border: #2E2E2E;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .screen { display: none; width: 100%; max-width: 480px; }
+  .screen.active { display: block; }
+
+  /* SELECT PLAYER */
+  .title { text-align: center; font-size: 2rem; font-weight: 800; margin-bottom: 8px; }
+  .subtitle { text-align: center; color: var(--muted); margin-bottom: 32px; font-size: 1.1rem; }
+  .players { display: flex; gap: 20px; justify-content: center; }
+  .player-btn {
+    flex: 1; max-width: 180px;
+    padding: 32px 16px;
+    border: none; border-radius: var(--radius);
+    cursor: pointer; font-size: 1.3rem; font-weight: 700;
+    box-shadow: var(--shadow);
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .player-btn:hover { transform: translateY(-4px); box-shadow: 0 8px 30px rgba(0,0,0,0.15); }
+  .player-btn.paula { background: linear-gradient(135deg, #FFB3D1, var(--paula)); color: white; }
+  .player-btn.lucia { background: linear-gradient(135deg, #C4B5FD, var(--lucia)); color: white; }
+  .player-btn .avatar { font-size: 3.5rem; }
+  .player-btn .money-badge {
+    background: rgba(255,255,255,0.3);
+    border-radius: 50px; padding: 4px 12px;
+    font-size: 0.95rem;
+  }
+
+  /* EXERCISE */
+  .header {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 24px;
+  }
+  .back-btn {
+    background: none; border: 2px solid var(--border); border-radius: 12px;
+    padding: 8px 14px; cursor: pointer; font-size: 1rem; color: var(--muted);
+  }
+  .player-tag {
+    font-weight: 700; font-size: 1.1rem;
+    padding: 8px 16px; border-radius: 50px; color: white;
+  }
+  .player-tag.paula { background: var(--paula); }
+  .player-tag.lucia { background: var(--lucia); }
+  .progress-bar {
+    background: #2A2A2A; border-radius: 50px; height: 12px; margin-bottom: 32px;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 50px;
+    transition: width 0.4s ease;
+  }
+  .progress-fill.paula  { background: linear-gradient(90deg, #FFB3D1, var(--paula)); }
+  .progress-fill.lucia  { background: linear-gradient(90deg, #C4B5FD, var(--lucia)); }
+  .progress-fill.repaso { background: linear-gradient(90deg, #FDE68A, #F59E0B); }
+  .player-tag.repaso    { background: linear-gradient(135deg, #F59E0B, #EF4444); }
+  .submit-btn.repaso    { background: linear-gradient(135deg, #FDE68A, #F59E0B); color: #78350F; }
+  .question-card {
+    background: var(--card); border-radius: var(--radius); padding: 40px;
+    box-shadow: var(--shadow); text-align: center; margin-bottom: 24px;
+    transition: transform 0.1s;
+  }
+  .question-card.shake {
+    animation: shake 0.4s ease;
+  }
+  .question-card.bounce {
+    animation: bounce 0.4s ease;
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-10px); }
+    40% { transform: translateX(10px); }
+    60% { transform: translateX(-8px); }
+    80% { transform: translateX(8px); }
+  }
+  @keyframes bounce {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  .question-num { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
+  .question-text {
+    font-size: 3.5rem; font-weight: 800; color: var(--text);
+    margin-bottom: 8px;
+  }
+  .feedback-emoji { font-size: 2.5rem; height: 2.5rem; margin-bottom: 8px; }
+  .answer-input {
+    width: 160px; padding: 16px; font-size: 2.5rem; font-weight: 700;
+    text-align: center; border: 3px solid var(--border); border-radius: 16px;
+    outline: none; transition: border-color 0.2s;
+    background: #111; color: var(--text);
+  }
+  .answer-input:focus { border-color: #A78BFA; }
+  .answer-input.correct { border-color: #22C55E; background: #F0FDF4; }
+  .answer-input.wrong { border-color: #EF4444; background: #FEF2F2; }
+  .submit-btn {
+    width: 100%; padding: 18px; font-size: 1.3rem; font-weight: 700;
+    border: none; border-radius: var(--radius); cursor: pointer; color: white;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+  .submit-btn:active { transform: scale(0.97); }
+  .submit-btn.paula { background: linear-gradient(135deg, #FFB3D1, var(--paula)); }
+  .submit-btn.lucia { background: linear-gradient(135deg, #C4B5FD, var(--lucia)); }
+  .score-row {
+    display: flex; justify-content: space-around; margin-top: 24px;
+  }
+  .score-box {
+    text-align: center; background: var(--card); border-radius: 16px;
+    padding: 12px 20px; box-shadow: var(--shadow);
+  }
+  .score-box .val { font-size: 1.8rem; font-weight: 800; }
+  .score-box .lbl { font-size: 0.8rem; color: #888; }
+
+  /* WHEEL SCREEN */
+  .wheel-wrap { text-align: center; }
+  .wheel-title { font-size: 1.8rem; font-weight: 800; margin-bottom: 8px; color: var(--text); }
+  .wheel-subtitle { color: var(--muted); margin-bottom: 24px; }
+  .wheel-container {
+    position: relative; display: inline-block; margin-bottom: 24px;
+  }
+  #wheelCanvas { border-radius: 50%; box-shadow: 0 8px 40px rgba(0,0,0,0.2); }
+  .wheel-pointer {
+    position: absolute; top: -18px; left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 14px solid transparent;
+    border-right: 14px solid transparent;
+    border-top: 28px solid #1F2937;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+  }
+  .spin-btn {
+    display: block; margin: 0 auto; padding: 18px 48px;
+    font-size: 1.4rem; font-weight: 800; border: none;
+    border-radius: 50px; cursor: pointer; color: white;
+    background: linear-gradient(135deg, #F59E0B, #EF4444);
+    box-shadow: 0 4px 20px rgba(239,68,68,0.4);
+    transition: transform 0.1s, box-shadow 0.2s;
+  }
+  .spin-btn:hover { transform: scale(1.05); box-shadow: 0 6px 30px rgba(239,68,68,0.5); }
+  .spin-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+  .prize-reveal {
+    display: none; margin-top: 24px;
+    background: linear-gradient(135deg, #2A1F00, #3D2E00);
+    border-radius: 20px; padding: 24px;
+    animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .prize-reveal.show { display: block; }
+  .prize-amount { font-size: 3rem; font-weight: 900; color: #FDE68A; }
+  .prize-msg { color: #FCD34D; margin-top: 4px; }
+  .continue-btn {
+    display: block; margin: 20px auto 0; padding: 16px 40px;
+    font-size: 1.1rem; font-weight: 700; border: none;
+    border-radius: 50px; cursor: pointer; color: white;
+    background: linear-gradient(135deg, #22C55E, #16A34A);
+  }
+
+  /* PROFILE */
+  .profile-card {
+    background: var(--card); border-radius: var(--radius); padding: 32px;
+    box-shadow: var(--shadow); text-align: center;
+  }
+  .profile-avatar { margin-bottom: 8px; line-height: 0; }
+  .profile-name { font-size: 1.8rem; font-weight: 800; margin-bottom: 4px; }
+  .profile-money {
+    font-size: 2.5rem; font-weight: 900; color: #F59E0B;
+    margin: 16px 0;
+  }
+  .stats-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px; margin: 24px 0;
+  }
+  .stat-box {
+    background: #111; border-radius: 14px; padding: 14px 8px;
+  }
+  .stat-box .num { font-size: 1.5rem; font-weight: 800; color: var(--text); }
+  .stat-box .label { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+  .play-again-btn {
+    width: 100%; padding: 18px; font-size: 1.2rem; font-weight: 700;
+    border: none; border-radius: var(--radius); cursor: pointer; color: white;
+  }
+  .play-again-btn.paula { background: linear-gradient(135deg, #FFB3D1, var(--paula)); }
+  .play-again-btn.lucia { background: linear-gradient(135deg, #C4B5FD, var(--lucia)); }
+
+  /* STATS */
+  .screen-stats-inner { display: flex; flex-direction: column; gap: 16px; }
+  .stats-nav {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 4px;
+  }
+  .stats-player-label {
+    font-weight: 800; font-size: 1.2rem; display: flex; align-items: center; gap: 8px;
+  }
+  .kpi-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  .kpi-card {
+    background: var(--card); border-radius: 16px; padding: 18px 16px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-val { font-size: 2rem; font-weight: 900; line-height: 1; }
+  .kpi-lbl { font-size: 0.75rem; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .chart-card {
+    background: var(--card); border-radius: 16px; padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .chart-title {
+    font-size: 0.8rem; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px;
+  }
+  .chart-wrap { width: 100%; }
+  .chart-wrap canvas { display: block; width: 100%; }
+  .problem-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .problem-item:last-child { border-bottom: none; }
+  .problem-sum { font-size: 1.3rem; font-weight: 800; }
+  .problem-badge {
+    font-size: 0.75rem; padding: 4px 10px; border-radius: 50px; font-weight: 700;
+  }
+  .badge-wrong { background: rgba(239,68,68,0.15); color: #EF4444; }
+  .badge-slow  { background: rgba(245,158,11,0.15); color: #F59E0B; }
+  .no-problems {
+    text-align: center; padding: 24px 0; color: var(--muted); font-size: 1rem;
+  }
+  /* player-wrap in select screen */
+  .player-wrap { flex: 1; max-width: 180px; display: flex; flex-direction: column; gap: 8px; }
+  .player-wrap .player-btn { max-width: none; }
+  .stats-link-btn {
+    background: none; border: 1px solid var(--border); border-radius: 10px;
+    color: var(--muted); font-size: 0.8rem; padding: 6px; cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .stats-link-btn:hover { color: var(--text); border-color: #555; }
+
+  /* PAUSE */
+  .pause-btn {
+    background: none; border: 2px solid var(--border); border-radius: 10px;
+    color: var(--muted); font-size: 1rem; padding: 6px 10px; cursor: pointer;
+    transition: color 0.15s, border-color 0.15s; line-height: 1;
+  }
+  .pause-btn:hover { color: var(--text); border-color: #555; }
+  .pause-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    z-index: 200; flex-direction: column; align-items: center; justify-content: center;
+    gap: 16px;
+  }
+  .pause-overlay.active { display: flex; }
+  .pause-icon { font-size: 6rem; line-height: 1; animation: pausePulse 2s ease-in-out infinite; }
+  @keyframes pausePulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .pause-label { color: #aaa; font-size: 1.1rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .resume-btn {
+    margin-top: 8px; padding: 16px 48px; font-size: 1.3rem; font-weight: 800;
+    border: none; border-radius: 50px; cursor: pointer; color: white;
+    background: linear-gradient(135deg, #22C55E, #16A34A);
+    box-shadow: 0 4px 20px rgba(34,197,94,0.4);
+  }
+
+  /* SNOW */
+  .snowflake {
+    position: fixed; top: -30px; pointer-events: none; z-index: 1;
+    color: rgba(255,255,255,0.75); user-select: none; line-height: 1;
+    animation: snowDrift linear forwards;
+  }
+  @keyframes snowDrift {
+    0%   { transform: translateY(0)    translateX(0)    rotate(0deg);   }
+    33%  { transform: translateY(33vh) translateX(18px) rotate(120deg); }
+    66%  { transform: translateY(66vh) translateX(-12px) rotate(240deg); }
+    100% { transform: translateY(110vh) translateX(8px) rotate(360deg); }
+  }
+
+  /* CONFETTI */
+  .confetti-piece {
+    position: fixed; width: 10px; height: 10px; top: -10px;
+    animation: confettiFall linear forwards;
+    pointer-events: none; z-index: 1000;
+  }
+  @keyframes confettiFall {
+    to { transform: translateY(110vh) rotate(720deg); }
+  }
+</style>
+</head>
+<body>
+
+<!-- SCREEN: SELECT PLAYER -->
+<div class="screen active" id="screen-select">
+  <div class="title">🎄 Kumon ❄️</div>
+  <div class="subtitle">¿Quién juega hoy? · Feliz Navidad 🎁</div>
+  <div class="players">
+    <div class="player-wrap">
+      <button class="player-btn paula" onclick="selectPlayer('paula')">
+        <span class="avatar" id="paula-avatar"></span>
+        <span>Paula</span>
+        <span class="money-badge" id="paula-money-badge">0,00 €</span>
+      </button>
+      <button class="stats-link-btn" onclick="showStats('paula')">📊 Estadísticas</button>
+    </div>
+    <div class="player-wrap">
+      <button class="player-btn lucia" onclick="selectPlayer('lucia')">
+        <span class="avatar" id="lucia-avatar"></span>
+        <span>Lucía</span>
+        <span class="money-badge" id="lucia-money-badge">0,00 €</span>
+      </button>
+      <button class="stats-link-btn" onclick="showStats('lucia')">📊 Estadísticas</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: EXERCISE -->
+<div class="screen" id="screen-exercise">
+  <div class="header">
+    <button class="back-btn" onclick="goHome()">← Inicio</button>
+    <span class="player-tag" id="ex-player-tag"></span>
+    <span style="margin-left:auto; color:var(--muted); font-size:0.9rem" id="ex-counter"></span>
+    <button class="pause-btn" id="pause-btn" onclick="togglePause()" style="margin-left:8px">⏸</button>
+  </div>
+  <div class="pause-overlay" id="pause-overlay">
+    <div class="pause-icon">⏸</div>
+    <div class="pause-label">Juego pausado</div>
+    <button class="resume-btn" onclick="togglePause()">▶ Continuar</button>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="ex-progress"></div>
+  </div>
+  <div class="question-card" id="question-card">
+    <div class="question-num" id="q-num"></div>
+    <div class="feedback-emoji" id="q-feedback"></div>
+    <div class="question-text" id="q-text"></div>
+    <input class="answer-input" id="answer-input" type="number" min="0" max="99"
+      inputmode="numeric" autocomplete="off"
+      onkeydown="handleKey(event)" oninput="clearFeedback()">
+  </div>
+  <button class="submit-btn" id="submit-btn" onclick="checkAnswer()">Comprobar ✓</button>
+  <div class="score-row">
+    <div class="score-box">
+      <div class="val" id="sess-correct" style="color:#22C55E">0</div>
+      <div class="lbl">correctas</div>
+    </div>
+    <div class="score-box">
+      <div class="val" id="sess-wrong" style="color:#EF4444">0</div>
+      <div class="lbl">errores</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: WHEEL -->
+<div class="screen" id="screen-wheel">
+  <div class="wheel-wrap">
+    <div class="wheel-title">🎉 ¡Sesión completada!</div>
+    <div class="wheel-subtitle" id="wheel-session-summary"></div>
+    <div class="wheel-container">
+      <canvas id="wheelCanvas" width="300" height="300"></canvas>
+      <div class="wheel-pointer"></div>
+    </div>
+    <br>
+    <button class="spin-btn" id="spin-btn" onclick="spinWheel()">¡Girar la ruleta! 🎰</button>
+    <div class="prize-reveal" id="prize-reveal">
+      <div style="font-size:1.1rem; margin-bottom:8px">¡Has ganado!</div>
+      <div class="prize-amount" id="prize-amount"></div>
+      <div class="prize-msg" id="prize-msg"></div>
+      <button class="continue-btn" onclick="showProfile()">Ver mi hucha →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: PROFILE -->
+<div class="screen" id="screen-profile">
+  <div class="profile-card">
+    <div class="profile-avatar" id="profile-avatar"></div>
+    <div class="profile-name" id="profile-name"></div>
+    <div style="color:var(--muted); margin-bottom:4px">hucha total</div>
+    <div class="profile-money" id="profile-money"></div>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="num" id="p-sessions">0</div>
+        <div class="label">sesiones</div>
+      </div>
+      <div class="stat-box">
+        <div class="num" style="color:#22C55E" id="p-correct">0</div>
+        <div class="label">aciertos</div>
+      </div>
+      <div class="stat-box">
+        <div class="num" style="color:#EF4444" id="p-wrong">0</div>
+        <div class="label">errores</div>
+      </div>
+    </div>
+    <button class="play-again-btn" id="play-again-btn" onclick="startSession()">Jugar otra vez 🚀</button>
+    <button class="stats-link-btn" id="profile-stats-btn" style="margin-top:10px;width:100%;padding:10px" onclick="showStatsFromProfile()">📊 Ver mi evolución</button>
+  </div>
+  <div style="text-align:center; margin-top:16px">
+    <button class="back-btn" onclick="goHome()">← Cambiar de jugador</button>
+  </div>
+</div>
+
+<!-- SCREEN: STATS -->
+<div class="screen" id="screen-stats">
+  <div class="screen-stats-inner">
+    <div class="stats-nav">
+      <button class="back-btn" id="stats-back-btn">← Volver</button>
+      <div class="stats-player-label" id="stats-player-label"></div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-val" id="st-sessions">—</div>
+        <div class="kpi-lbl">sesiones</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val" id="st-best">—</div>
+        <div class="kpi-lbl">mejor sesión</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val" id="st-streak">—</div>
+        <div class="kpi-lbl">racha 🔥</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val" id="st-avgtime">—</div>
+        <div class="kpi-lbl">seg / pregunta</div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Precisión por sesión (%)</div>
+      <div class="chart-wrap"><canvas id="accuracyChart" height="150"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Velocidad media (segundos)</div>
+      <div class="chart-wrap"><canvas id="speedChart" height="150"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Puntos a trabajar</div>
+      <div id="problems-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const FIREBASE_URL = 'https://kumon-35df7-default-rtdb.europe-west1.firebasedatabase.app/kumon.json';
+const REPASO_START = 40;
+const QUESTIONS_PER_SESSION = 50; // 40 normales + 10 repaso
+const PLAYER_COLLAR = { paula: '#FF6B9D', lucia: '#A78BFA' };
+
+function dogAvatarSVG(collarColor, size = 80) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="22" cy="27" rx="11" ry="15" fill="#C9A87C" transform="rotate(-18 22 27)"/>
+    <ellipse cx="58" cy="27" rx="11" ry="15" fill="#C9A87C" transform="rotate(18 58 27)"/>
+    <circle cx="12" cy="42" r="10" fill="#EDD9BC"/>
+    <circle cx="68" cy="42" r="10" fill="#EDD9BC"/>
+    <circle cx="19" cy="22" r="9"  fill="#EDD9BC"/>
+    <circle cx="61" cy="22" r="9"  fill="#EDD9BC"/>
+    <circle cx="40" cy="13" r="9"  fill="#EDD9BC"/>
+    <circle cx="29" cy="11" r="8"  fill="#EDD9BC"/>
+    <circle cx="51" cy="11" r="8"  fill="#EDD9BC"/>
+    <circle cx="40" cy="37" r="23" fill="#F7EDDF"/>
+    <circle cx="32" cy="34" r="5"  fill="#1a1a1a"/>
+    <circle cx="48" cy="34" r="5"  fill="#1a1a1a"/>
+    <circle cx="33.5" cy="32.5" r="2" fill="white"/>
+    <circle cx="49.5" cy="32.5" r="2" fill="white"/>
+    <ellipse cx="40" cy="43" rx="5" ry="3.5" fill="#6B3A2A"/>
+    <path d="M36 47 Q40 51 44 47" stroke="#6B3A2A" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <rect x="19" y="56" width="42" height="12" rx="6" fill="${collarColor}"/>
+    <circle cx="40" cy="62" r="4.5" fill="#FFD700"/>
+    <circle cx="40" cy="62" r="2.5" fill="#F59E0B"/>
+    <ellipse cx="40" cy="15" rx="17" ry="4.5" fill="white"/>
+    <polygon points="23,17 57,17 45,2" fill="#CC0000"/>
+    <circle cx="45" cy="3" r="4" fill="white"/>
+  </svg>`;
+}
+
+const PRIZES = [
+  { label: '10c',  value: 0.10, prob: 0.52, color: '#FF6B6B', dark: '#CC4444', text: '🪙 10 céntimos' },
+  { label: '20c',  value: 0.20, prob: 0.25, color: '#FFD93D', dark: '#CC9900', text: '⭐ 20 céntimos' },
+  { label: '50c',  value: 0.50, prob: 0.15, color: '#6BCB77', dark: '#3A8A44', text: '🌟 50 céntimos' },
+  { label: '1 €',  value: 1.00, prob: 0.05, color: '#4D96FF', dark: '#1A5FCC', text: '💎 1 Euro' },
+  { label: '5 €',  value: 5.00, prob: 0.02, color: '#C77DFF', dark: '#8833CC', text: '🏆 5 Euros' },
+  { label: '10 €', value: 10.0, prob: 0.01, color: '#FF9F1C', dark: '#CC6600', text: '👑 10 Euros' },
+];
+
+let state = {
+  player: null,
+  data: null,
+  questions: [],
+  currentQ: 0,
+  sessCorrect: 0,
+  sessWrong: 0,
+  answered: false,
+  wheelAngle: 0,
+  questionStartTime: null,
+  sessionTimes: [],
+  slowThreshold: null,
+  isPaused: false,
+  pausedElapsed: 0,
+};
+
+// ── DATA ────────────────────────────────────────────────────────────────────
+
+const DEFAULT_PLAYER = { money: 0, sessions: 0, total_correct: 0, total_wrong: 0, mistakes: {}, slow: {}, sessions_log: [], streak: 0, last_played: null };
+
+async function loadData() {
+  try {
+    const r = await fetch(FIREBASE_URL);
+    const json = await r.json();
+    state.data = json || {};
+    if (!state.data.paula) state.data.paula = { ...DEFAULT_PLAYER };
+    if (!state.data.lucia) state.data.lucia = { ...DEFAULT_PLAYER };
+  } catch {
+    state.data = { paula: { ...DEFAULT_PLAYER }, lucia: { ...DEFAULT_PLAYER } };
+  }
+  updateBadges();
+}
+
+async function saveData() {
+  try {
+    await fetch(FIREBASE_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(state.data)
+    });
+  } catch { /* datos en memoria si falla la red */ }
+}
+
+function updateBadges() {
+  if (!state.data) return;
+  document.getElementById('paula-money-badge').textContent = formatMoney(state.data.paula.money);
+  document.getElementById('lucia-money-badge').textContent = formatMoney(state.data.lucia.money);
+}
+
+function formatMoney(v) {
+  return v.toFixed(2).replace('.', ',') + ' €';
+}
+
+// ── QUESTIONS ────────────────────────────────────────────────────────────────
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function generateQuestions(pd) {
+  const weighted = [];
+  for (const [key, count] of Object.entries(pd.mistakes || {})) {
+    const [a, b] = key.split('+').map(Number);
+    for (let i = 0; i < Math.min(count, 3); i++) weighted.push({ a, b, key });
+  }
+  for (const [key, count] of Object.entries(pd.slow || {})) {
+    const [a, b] = key.split('+').map(Number);
+    for (let i = 0; i < Math.min(count, 2); i++) weighted.push({ a, b, key });
+  }
+  shuffle(weighted);
+
+  const random = [];
+  while (random.length < REPASO_START) {
+    const a = Math.floor(Math.random() * 9) + 1;
+    const b = Math.floor(Math.random() * 9) + 1;
+    random.push({ a, b, key: `${a}+${b}` });
+  }
+
+  return shuffle([...weighted.slice(0, REPASO_START), ...random]).slice(0, REPASO_START);
+}
+
+function buildRepasoTail() {
+  const pd = state.data[state.player];
+  const times = state.sessionTimes;
+
+  // Compute mean + SD (times capped at 20s)
+  const capped = times.map(t => Math.min(t.time, 20));
+  const mean = capped.reduce((s, v) => s + v, 0) / (capped.length || 1);
+  const sd = Math.sqrt(capped.reduce((s, v) => s + (v - mean) ** 2, 0) / (capped.length || 1));
+  state.slowThreshold = mean + sd;
+
+  const sessionSlow = new Set(times.filter(t => t.correct && t.time > state.slowThreshold).map(t => t.key));
+  const sessionWrong = new Set(times.filter(t => !t.correct).map(t => t.key));
+
+  const pool = new Map();
+  for (const k of sessionWrong)                         pool.set(k, 0);
+  for (const k of sessionSlow)  if (!pool.has(k))       pool.set(k, 1);
+  for (const [k] of Object.entries(pd.mistakes || {}))  if (!pool.has(k)) pool.set(k, 2);
+  for (const [k] of Object.entries(pd.slow || {}))      if (!pool.has(k)) pool.set(k, 3);
+
+  const tail = [...pool.entries()]
+    .sort((a, b) => a[1] - b[1])
+    .slice(0, 10)
+    .map(([key]) => { const [a, b] = key.split('+').map(Number); return { a, b, key }; });
+
+  while (tail.length < 10) {
+    const a = Math.floor(Math.random() * 9) + 1;
+    const b = Math.floor(Math.random() * 9) + 1;
+    tail.push({ a, b, key: `${a}+${b}` });
+  }
+
+  state.questions = [...state.questions, ...shuffle(tail)];
+}
+
+// ── SCREENS ─────────────────────────────────────────────────────────────────
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goHome() { show('screen-select'); }
+
+function selectPlayer(name) {
+  state.player = name;
+  startSession();
+}
+
+function startSession() {
+  const pd = state.data[state.player];
+  state.questions = generateQuestions(pd);
+  state.currentQ = 0;
+  state.sessCorrect = 0;
+  state.sessWrong = 0;
+  state.sessionTimes = [];
+  state.slowThreshold = null;
+
+  const tag = document.getElementById('ex-player-tag');
+  tag.innerHTML = dogAvatarSVG(PLAYER_COLLAR[state.player], 22) + ' ' + (state.player === 'paula' ? 'Paula' : 'Lucía');
+  tag.className = `player-tag ${state.player}`;
+
+  const fill = document.getElementById('ex-progress');
+  fill.className = `progress-fill ${state.player}`;
+
+  const btn = document.getElementById('submit-btn');
+  btn.className = `submit-btn ${state.player}`;
+
+  updateSessionCounters();
+  renderQuestion();
+  show('screen-exercise');
+  setTimeout(() => document.getElementById('answer-input').focus(), 100);
+}
+
+function renderQuestion() {
+  const q = state.questions[state.currentQ];
+  const inRepaso = state.currentQ >= REPASO_START;
+
+  if (inRepaso) {
+    const n = state.currentQ - REPASO_START + 1;
+    document.getElementById('q-num').textContent = `🔁 Repaso · ${n} de ${QUESTIONS_PER_SESSION - REPASO_START}`;
+    document.getElementById('submit-btn').className = 'submit-btn repaso';
+  } else {
+    document.getElementById('q-num').textContent = `Pregunta ${state.currentQ + 1} de ${REPASO_START}`;
+    document.getElementById('submit-btn').className = `submit-btn ${state.player}`;
+  }
+
+  document.getElementById('q-text').textContent = `${q.a} + ${q.b} = ?`;
+  document.getElementById('q-feedback').textContent = '';
+  document.getElementById('ex-counter').textContent = `${state.currentQ + 1}/${QUESTIONS_PER_SESSION}`;
+
+  const pct = (state.currentQ / QUESTIONS_PER_SESSION) * 100;
+  document.getElementById('ex-progress').style.width = pct + '%';
+
+  const input = document.getElementById('answer-input');
+  input.value = '';
+  input.className = 'answer-input';
+  input.disabled = false;
+  state.answered = false;
+  state.isPaused = false;
+  state.pausedElapsed = 0;
+  state.questionStartTime = Date.now();
+  setTimeout(() => input.focus(), 50);
+}
+
+function clearFeedback() {
+  if (!state.answered) {
+    document.getElementById('q-feedback').textContent = '';
+    document.getElementById('answer-input').className = 'answer-input';
+  }
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter') checkAnswer();
+}
+
+function checkAnswer() {
+  if (state.answered) { nextQuestion(); return; }
+
+  const input = document.getElementById('answer-input');
+  const val = parseInt(input.value, 10);
+  const q = state.questions[state.currentQ];
+  const correct = q.a + q.b;
+
+  if (isNaN(val)) { input.focus(); return; }
+
+  const elapsed = Math.min(state.pausedElapsed + (Date.now() - state.questionStartTime) / 1000, 20);
+  state.answered = true;
+  input.disabled = true;
+
+  const card = document.getElementById('question-card');
+  const feedback = document.getElementById('q-feedback');
+  const pd = state.data[state.player];
+  const isCorrect = val === correct;
+
+  if (isCorrect) {
+    state.sessCorrect++;
+    feedback.textContent = '✅';
+    input.className = 'answer-input correct';
+    card.classList.add('bounce');
+    card.addEventListener('animationend', () => card.classList.remove('bounce'), { once: true });
+    if (pd.mistakes[q.key] > 0) pd.mistakes[q.key]--;
+    if (pd.mistakes[q.key] === 0) delete pd.mistakes[q.key];
+    playSound('correct');
+    burstConfetti(16);
+  } else {
+    state.sessWrong++;
+    feedback.textContent = `❌  (era ${correct})`;
+    input.className = 'answer-input wrong';
+    card.classList.add('shake');
+    card.addEventListener('animationend', () => card.classList.remove('shake'), { once: true });
+    pd.mistakes[q.key] = (pd.mistakes[q.key] || 0) + 1;
+    playSound('wrong');
+  }
+
+  state.sessionTimes.push({ key: q.key, time: elapsed, correct: isCorrect });
+  updateSessionCounters();
+  document.getElementById('submit-btn').textContent =
+    state.currentQ < QUESTIONS_PER_SESSION - 1 ? 'Siguiente →' : 'Ver resultados 🎉';
+
+  setTimeout(nextQuestion, 1200);
+}
+
+function updateSessionCounters() {
+  document.getElementById('sess-correct').textContent = state.sessCorrect;
+  document.getElementById('sess-wrong').textContent = state.sessWrong;
+}
+
+function nextQuestion() {
+  state.currentQ++;
+  if (state.currentQ >= QUESTIONS_PER_SESSION) {
+    endSession();
+  } else {
+    if (state.currentQ === REPASO_START) buildRepasoTail();
+    document.getElementById('submit-btn').textContent = 'Comprobar ✓';
+    renderQuestion();
+  }
+}
+
+function endSession() {
+  const pd = state.data[state.player];
+  pd.sessions++;
+  pd.total_correct += state.sessCorrect;
+  pd.total_wrong += state.sessWrong;
+
+  // Update slow dict
+  if (state.slowThreshold !== null) {
+    if (!pd.slow) pd.slow = {};
+    for (const { key, time, correct } of state.sessionTimes) {
+      if (!correct) continue;
+      if (Math.min(time, 20) > state.slowThreshold) {
+        pd.slow[key] = (pd.slow[key] || 0) + 1;
+      } else if (pd.slow[key]) {
+        pd.slow[key]--;
+        if (pd.slow[key] === 0) delete pd.slow[key];
+      }
+    }
+  }
+
+  // Session log
+  if (!pd.sessions_log) pd.sessions_log = [];
+  const total = state.sessCorrect + state.sessWrong;
+  const accuracy = total > 0 ? Math.round((state.sessCorrect / total) * 100) : 0;
+  const avgTime = state.sessionTimes.length > 0
+    ? +(state.sessionTimes.reduce((s, t) => s + Math.min(t.time, 20), 0) / state.sessionTimes.length).toFixed(1)
+    : 0;
+  pd.sessions_log.push({
+    date: new Date().toISOString().slice(0, 10),
+    correct: state.sessCorrect,
+    wrong: state.sessWrong,
+    accuracy,
+    avg_time: avgTime,
+    mistakes_count: Object.keys(pd.mistakes).length
+  });
+  if (pd.sessions_log.length > 30) pd.sessions_log = pd.sessions_log.slice(-30);
+
+  // Streak
+  const today = new Date().toISOString().slice(0, 10);
+  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  if (pd.last_played !== today) {
+    pd.streak = pd.last_played === yesterday ? (pd.streak || 0) + 1 : 1;
+    pd.last_played = today;
+  }
+
+  saveData();
+  goToWheel(`${state.sessCorrect} aciertos y ${state.sessWrong} errores — ¡gira para ganar dinero!`);
+}
+
+function goToWheel(summary) {
+  document.getElementById('wheel-session-summary').textContent = summary;
+  drawWheel(state.wheelAngle);
+  document.getElementById('prize-reveal').classList.remove('show');
+  document.getElementById('spin-btn').disabled = false;
+  document.getElementById('spin-btn').textContent = '¡Girar la ruleta! 🎰';
+  show('screen-wheel');
+}
+
+// ── WHEEL ────────────────────────────────────────────────────────────────────
+
+function drawWheel(offsetAngle) {
+  const canvas = document.getElementById('wheelCanvas');
+  const ctx = canvas.getContext('2d');
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2;
+  const r = cx - 4;
+  const segAngle = (Math.PI * 2) / PRIZES.length;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  PRIZES.forEach((prize, i) => {
+    const start = offsetAngle + i * segAngle;
+    const end = start + segAngle;
+
+    // Segment fill
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, end);
+    ctx.closePath();
+    ctx.fillStyle = prize.color;
+    ctx.fill();
+    ctx.strokeStyle = 'white';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Label
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(start + segAngle / 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'white';
+    ctx.font = 'bold 16px Segoe UI, sans-serif';
+    ctx.shadowColor = 'rgba(0,0,0,0.3)';
+    ctx.shadowBlur = 3;
+    ctx.fillText(prize.label, r - 10, 5);
+    ctx.restore();
+  });
+
+  // Center circle
+  ctx.beginPath();
+  ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+  ctx.fillStyle = '#1F2937';
+  ctx.fill();
+  ctx.strokeStyle = 'white';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+}
+
+function pickPrize() {
+  const r = Math.random();
+  let cum = 0;
+  for (const p of PRIZES) {
+    cum += p.prob;
+    if (r < cum) return p;
+  }
+  return PRIZES[0];
+}
+
+function spinWheel() {
+  const prize = pickPrize();
+  const prizeIdx = PRIZES.indexOf(prize);
+  const segAngle = (Math.PI * 2) / PRIZES.length;
+  const TAU = Math.PI * 2;
+
+  // Normalize current angle to [0, 2π) so arithmetic stays small
+  const currentNorm = ((state.wheelAngle % TAU) + TAU) % TAU;
+
+  // Angle the wheel must show for prize segment to sit under the top pointer (−π/2)
+  const targetNorm = (((-Math.PI / 2 - prizeIdx * segAngle - segAngle / 2) % TAU) + TAU) % TAU;
+
+  // Minimum forward rotation to reach target
+  let forward = targetNorm - currentNorm;
+  if (forward < 0.01) forward += TAU; // ensure we always spin forward
+
+  // Add extra full rotations on top — always positive, always forward
+  const extraRotations = (5 + Math.floor(Math.random() * 3)) * TAU;
+  const finalAngle = state.wheelAngle + forward + extraRotations;
+
+  document.getElementById('spin-btn').disabled = true;
+  document.getElementById('spin-btn').textContent = '¡Girando...';
+
+  const duration = 4000 + Math.random() * 1500;
+  const startAngle = state.wheelAngle;
+  const startTime = performance.now();
+
+  function easeOut(t) { return 1 - Math.pow(1 - t, 4); }
+
+  function animate(now) {
+    const elapsed = now - startTime;
+    const t = Math.min(elapsed / duration, 1);
+    const angle = startAngle + (finalAngle - startAngle) * easeOut(t);
+    state.wheelAngle = angle;
+    drawWheel(angle);
+    if (t < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      onWheelDone(prize);
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+function onWheelDone(prize) {
+  // Add money
+  state.data[state.player].money = +(state.data[state.player].money + prize.value).toFixed(2);
+  saveData();
+  updateBadges();
+
+  document.getElementById('prize-amount').textContent = prize.text;
+  const total = formatMoney(state.data[state.player].money);
+  document.getElementById('prize-msg').textContent = `Tu hucha total: ${total}`;
+  document.getElementById('prize-reveal').classList.add('show');
+
+  launchConfetti();
+}
+
+// ── PROFILE ─────────────────────────────────────────────────────────────────
+
+function showProfile() {
+  const pd = state.data[state.player];
+  document.getElementById('profile-avatar').innerHTML = dogAvatarSVG(PLAYER_COLLAR[state.player], 100);
+  document.getElementById('profile-name').textContent = state.player === 'paula' ? 'Paula' : 'Lucía';
+  document.getElementById('profile-money').textContent = formatMoney(pd.money);
+  document.getElementById('p-sessions').textContent = pd.sessions;
+  document.getElementById('p-correct').textContent = pd.total_correct;
+  document.getElementById('p-wrong').textContent = pd.total_wrong;
+
+  const btn = document.getElementById('play-again-btn');
+  btn.className = `play-again-btn ${state.player}`;
+  show('screen-profile');
+}
+
+// ── SOUND ────────────────────────────────────────────────────────────────────
+
+function playSound(type) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const gain = ctx.createGain();
+    gain.connect(ctx.destination);
+    if (type === 'correct') {
+      gain.gain.setValueAtTime(0.25, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+      [523, 659, 784].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        osc.connect(gain);
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        osc.start(ctx.currentTime + i * 0.12);
+        osc.stop(ctx.currentTime + i * 0.12 + 0.2);
+      });
+    } else {
+      gain.gain.setValueAtTime(0.25, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+      const osc = ctx.createOscillator();
+      osc.connect(gain);
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(280, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(130, ctx.currentTime + 0.35);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.35);
+    }
+  } catch(e) {}
+}
+
+// ── CONFETTI ─────────────────────────────────────────────────────────────────
+
+function spawnConfetti(count, spread = 100) {
+  const colors = ['#FF6B6B','#FFD93D','#6BCB77','#4D96FF','#C77DFF','#FF9F1C','#CC0000','#ffffff'];
+  const xmasChars = ['❄','❅','⭐','🎁'];
+  const offset = (100 - spread) / 2;
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    const isChar = Math.random() < 0.3;
+    el.className = 'confetti-piece';
+    el.style.left = (offset + Math.random() * spread) + 'vw';
+    if (isChar) {
+      el.textContent = xmasChars[Math.floor(Math.random() * xmasChars.length)];
+      el.style.fontSize = (10 + Math.random() * 10) + 'px';
+      el.style.background = 'none';
+    } else {
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      el.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+    }
+    el.style.animationDuration = (0.8 + Math.random() * 1.2) + 's';
+    el.style.animationDelay = (Math.random() * 0.2) + 's';
+    document.body.appendChild(el);
+    el.addEventListener('animationend', () => el.remove());
+  }
+}
+
+function burstConfetti(count) { spawnConfetti(count, 50); }
+
+function launchConfetti() { spawnConfetti(60, 100); }
+
+// ── PAUSE ────────────────────────────────────────────────────────────────────
+
+function togglePause() {
+  if (state.isPaused) {
+    state.questionStartTime = Date.now();
+    state.isPaused = false;
+    document.getElementById('pause-overlay').classList.remove('active');
+    document.getElementById('pause-btn').textContent = '⏸';
+    if (!state.answered) document.getElementById('answer-input').disabled = false;
+    setTimeout(() => { if (!state.answered) document.getElementById('answer-input').focus(); }, 50);
+  } else {
+    state.pausedElapsed += (Date.now() - state.questionStartTime) / 1000;
+    state.isPaused = true;
+    document.getElementById('answer-input').disabled = true;
+    document.getElementById('pause-overlay').classList.add('active');
+    document.getElementById('pause-btn').textContent = '▶';
+  }
+}
+
+// ── STATS ────────────────────────────────────────────────────────────────────
+
+function showStatsFromProfile() { showStats(state.player, 'screen-profile'); }
+
+function showStats(player, backTo = 'screen-select') {
+  const pd = state.data[player];
+  const color = PLAYER_COLLAR[player];
+  const log = pd.sessions_log || [];
+
+  // Back button destination
+  document.getElementById('stats-back-btn').onclick = () => show(backTo);
+
+  // Player label
+  document.getElementById('stats-player-label').innerHTML =
+    dogAvatarSVG(color, 28) + ' ' + (player === 'paula' ? 'Paula' : 'Lucía');
+
+  // KPIs
+  const best = log.length ? Math.max(...log.map(s => s.accuracy)) + '%' : '—';
+  const avgT = log.length
+    ? (log.reduce((s, e) => s + e.avg_time, 0) / log.length).toFixed(1) + 's'
+    : '—';
+  document.getElementById('st-sessions').textContent = pd.sessions || 0;
+  document.getElementById('st-best').textContent = best;
+  document.getElementById('st-streak').textContent = (pd.streak || 0) + (pd.streak >= 3 ? ' 🔥' : '');
+  document.getElementById('st-avgtime').textContent = avgT;
+
+  // Charts
+  show('screen-stats');
+  setTimeout(() => {
+    drawLineChart('accuracyChart', log.map(s => s.accuracy), color, 0, 100, '%');
+    drawLineChart('speedChart',    log.map(s => s.avg_time),  '#F59E0B', 0,
+      Math.max(20, ...log.map(s => s.avg_time)), 's');
+  }, 50);
+
+  // Problems list
+  const list = document.getElementById('problems-list');
+  const mistakes = Object.entries(pd.mistakes || {}).sort((a, b) => b[1] - a[1]);
+  const slow     = Object.entries(pd.slow || {}).sort((a, b) => b[1] - a[1]);
+  const shown = new Set();
+
+  if (!mistakes.length && !slow.length) {
+    list.innerHTML = '<div class="no-problems">¡Sin problemas pendientes! 🎉</div>';
+  } else {
+    list.innerHTML = '';
+    for (const [key, count] of mistakes) {
+      shown.add(key);
+      list.innerHTML += `<div class="problem-item">
+        <span class="problem-sum">${key.replace('+', ' + ')} = ?</span>
+        <span class="problem-badge badge-wrong">❌ ${count} error${count > 1 ? 'es' : ''}</span>
+      </div>`;
+    }
+    for (const [key, count] of slow) {
+      if (shown.has(key)) continue;
+      list.innerHTML += `<div class="problem-item">
+        <span class="problem-sum">${key.replace('+', ' + ')} = ?</span>
+        <span class="problem-badge badge-slow">⚡ lenta ×${count}</span>
+      </div>`;
+    }
+  }
+}
+
+function drawLineChart(canvasId, data, color, min, max, unit) {
+  const canvas = document.getElementById(canvasId);
+  const wrap = canvas.parentElement;
+  const dpr = window.devicePixelRatio || 1;
+  const W = wrap.offsetWidth;
+  const H = 150;
+  canvas.width  = W * dpr;
+  canvas.height = H * dpr;
+  canvas.style.width  = W + 'px';
+  canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const pad = { top: 12, right: 12, bottom: 28, left: 38 };
+  const w = W - pad.left - pad.right;
+  const h = H - pad.top - pad.bottom;
+
+  // Show last 15 sessions max
+  const d = data.slice(-15);
+
+  if (d.length < 2) {
+    ctx.fillStyle = '#444';
+    ctx.font = '12px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Juega más sesiones para ver la evolución', W / 2, H / 2);
+    return;
+  }
+
+  const actualMax = max || Math.max(...d) * 1.1;
+
+  // Grid
+  ctx.strokeStyle = '#222';
+  ctx.lineWidth = 1;
+  [0, 0.25, 0.5, 0.75, 1].forEach(t => {
+    const y = pad.top + t * h;
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + w, y); ctx.stroke();
+    ctx.fillStyle = '#444';
+    ctx.font = '10px Segoe UI, sans-serif';
+    ctx.textAlign = 'right';
+    const val = actualMax - t * (actualMax - min);
+    ctx.fillText(Math.round(val) + unit, pad.left - 5, y + 4);
+  });
+
+  // Map to canvas coords
+  const pts = d.map((v, i) => ({
+    x: pad.left + (i / (d.length - 1)) * w,
+    y: pad.top + ((actualMax - Math.max(min, Math.min(actualMax, v))) / (actualMax - min)) * h
+  }));
+
+  // Gradient fill
+  const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + h);
+  grad.addColorStop(0, color + '55');
+  grad.addColorStop(1, color + '00');
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) {
+    const mx = (pts[i-1].x + pts[i].x) / 2;
+    ctx.bezierCurveTo(mx, pts[i-1].y, mx, pts[i].y, pts[i].x, pts[i].y);
+  }
+  ctx.lineTo(pts[pts.length-1].x, pad.top + h);
+  ctx.lineTo(pts[0].x, pad.top + h);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) {
+    const mx = (pts[i-1].x + pts[i].x) / 2;
+    ctx.bezierCurveTo(mx, pts[i-1].y, mx, pts[i].y, pts[i].x, pts[i].y);
+  }
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  // Dots + value labels
+  pts.forEach((p, i) => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = '#1A1A1A';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Value label above last dot, or on hover — just show last value
+    if (i === pts.length - 1) {
+      ctx.fillStyle = color;
+      ctx.font = 'bold 11px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(Math.round(d[i]) + unit, p.x, p.y - 10);
+    }
+  });
+
+  // X-axis session numbers
+  ctx.fillStyle = '#444';
+  ctx.font = '9px Segoe UI, sans-serif';
+  ctx.textAlign = 'center';
+  pts.forEach((p, i) => {
+    const sessionNum = (data.length - d.length) + i + 1;
+    ctx.fillText(sessionNum, p.x, H - 6);
+  });
+}
+
+// ── SNOW ─────────────────────────────────────────────────────────────────────
+
+function startSnow() {
+  const SYMS = ['❄','❅','❆','·','·','·','*'];
+  let active = 0;
+  function spawn() {
+    if (active >= 22) return;
+    active++;
+    const el = document.createElement('div');
+    el.className = 'snowflake';
+    el.textContent = SYMS[Math.floor(Math.random() * SYMS.length)];
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.fontSize = (7 + Math.random() * 13) + 'px';
+    el.style.opacity = 0.2 + Math.random() * 0.5;
+    el.style.animationDuration = (6 + Math.random() * 10) + 's';
+    el.style.animationDelay = (Math.random() * 1.5) + 's';
+    document.body.appendChild(el);
+    el.addEventListener('animationend', () => { el.remove(); active--; });
+  }
+  setInterval(spawn, 500);
+  for (let i = 0; i < 12; i++) setTimeout(spawn, Math.random() * 4000);
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+
+document.getElementById('paula-avatar').innerHTML = dogAvatarSVG(PLAYER_COLLAR.paula);
+document.getElementById('lucia-avatar').innerHTML = dogAvatarSVG(PLAYER_COLLAR.lucia);
+loadData();
+drawWheel(0);
+startSnow();
+</script>
+</body>
+</html>

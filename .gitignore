@@ -1,0 +1,8 @@
+node_modules/
+kumon_data.json
+server.js
+server.py
+package.json
+package-lock.json
+*.html
+!kumon.html
