@@ -400,6 +400,29 @@
     to { transform: translateY(110vh) rotate(720deg); }
   }
 
+  /* ── PASTA DOG ── */
+  #pasta-dog { display:flex; justify-content:center; margin: 4px 0 12px; }
+  #pasta-dog svg { overflow: visible; filter: drop-shadow(0 4px 16px rgba(245,158,11,0.35)); }
+  .dog-jaw    { animation: chew 0.38s ease-in-out infinite alternate; transform-origin: 80px 97px; }
+  @keyframes chew { from { transform: scaleY(1); } to { transform: scaleY(0.55) translateY(2px); } }
+  .dog-eye    { animation: blink 3.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .dog-eye:nth-child(2) { animation-delay: 0.1s; }
+  @keyframes blink { 0%,88%,100%{transform:scaleY(1)} 92%{transform:scaleY(0.08)} }
+  .pasta-strand { stroke-dasharray: 80; animation: slurp 1.1s ease-in-out infinite; }
+  .pasta-strand:nth-child(2) { animation-delay: 0.35s; stroke-dasharray: 65; }
+  .pasta-strand:nth-child(3) { animation-delay: 0.7s;  stroke-dasharray: 55; }
+  @keyframes slurp { 0%{stroke-dashoffset:0} 75%{stroke-dashoffset:80} 76%{stroke-dashoffset:0} 100%{stroke-dashoffset:0} }
+  .steam-puff { animation: steamUp 2.2s ease-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+  .steam-puff:nth-child(2) { animation-delay: 0.7s; }
+  .steam-puff:nth-child(3) { animation-delay: 1.4s; }
+  @keyframes steamUp { 0%{opacity:0;transform:translateY(0) scale(0.8)} 20%{opacity:0.55} 100%{opacity:0;transform:translateY(-22px) scale(1.3)} }
+  .fork-arm { animation: forkWave 0.38s ease-in-out infinite alternate; transform-origin: 112px 115px; }
+  @keyframes forkWave { from{transform:rotate(-8deg)} to{transform:rotate(6deg)} }
+  .dog-tail  { animation: wag 0.4s ease-in-out infinite alternate; transform-origin: 42px 118px; }
+  @keyframes wag { from{transform:rotate(-18deg)} to{transform:rotate(18deg)} }
+  .bubble    { animation: bubblePop 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes bubblePop { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+
   /* ── INTRO ── */
   #screen-intro {
     position: fixed; inset: 0; z-index: 2000;
@@ -499,6 +522,91 @@
 <div class="screen active" id="screen-select">
   <div class="title">💰 Gana Pasta 💰</div>
   <div class="subtitle">¿Quién juega hoy? · Feliz Navidad 🎁</div>
+
+  <div id="pasta-dog">
+    <svg viewBox="0 0 200 160" width="220" height="176">
+      <!-- TAIL -->
+      <ellipse class="dog-tail" cx="42" cy="112" rx="10" ry="22" fill="#D97706" transform="rotate(-30 42 118)"/>
+
+      <!-- BOWL + TABLE -->
+      <rect x="58" y="140" width="84" height="10" rx="5" fill="#92400E"/>
+      <ellipse cx="100" cy="140" rx="34" ry="10" fill="#B45309"/>
+      <ellipse cx="100" cy="135" rx="30" ry="8" fill="#D97706"/>
+      <!-- spaghetti in bowl -->
+      <path d="M76,133 Q88,126 100,133 Q112,140 124,133" fill="none" stroke="#F87171" stroke-width="3" stroke-linecap="round"/>
+      <path d="M80,129 Q92,122 104,129 Q116,136 122,129" fill="none" stroke="#FCA5A5" stroke-width="2" stroke-linecap="round"/>
+      <path d="M84,136 Q96,129 108,136" fill="none" stroke="#F87171" stroke-width="2" stroke-linecap="round"/>
+
+      <!-- STEAM -->
+      <g>
+        <ellipse class="steam-puff" cx="90"  cy="122" rx="4" ry="5" fill="rgba(255,255,255,0.5)"/>
+        <ellipse class="steam-puff" cx="100" cy="118" rx="4" ry="5" fill="rgba(255,255,255,0.5)"/>
+        <ellipse class="steam-puff" cx="110" cy="122" rx="4" ry="5" fill="rgba(255,255,255,0.5)"/>
+      </g>
+
+      <!-- PASTA STRANDS going to mouth -->
+      <g>
+        <path class="pasta-strand" d="M100,135 C97,120 105,110 100,100 C97,94 100,92 100,92" fill="none" stroke="#F87171" stroke-width="3.5" stroke-linecap="round"/>
+        <path class="pasta-strand" d="M95,133 C90,118 98,108 93,98 C90,92 94,90 96,90" fill="none" stroke="#FCA5A5" stroke-width="2.5" stroke-linecap="round"/>
+        <path class="pasta-strand" d="M105,134 C102,119 110,109 106,99 C103,93 105,91 104,91" fill="none" stroke="#F87171" stroke-width="2" stroke-linecap="round"/>
+      </g>
+
+      <!-- FORK ARM -->
+      <g class="fork-arm">
+        <rect x="130" y="88" width="7" height="34" rx="3.5" fill="#9CA3AF"/>
+        <rect x="127" y="78" width="2.5" height="14" rx="1.2" fill="#9CA3AF"/>
+        <rect x="130.5" y="76" width="2.5" height="16" rx="1.2" fill="#9CA3AF"/>
+        <rect x="134" y="78" width="2.5" height="14" rx="1.2" fill="#9CA3AF"/>
+        <!-- spaghetti on fork -->
+        <path d="M128,80 Q133,74 138,80 Q133,86 128,80" fill="none" stroke="#F87171" stroke-width="2.5"/>
+      </g>
+
+      <!-- EARS (behind head) -->
+      <ellipse cx="68" cy="68" rx="16" ry="26" fill="#D97706" transform="rotate(-12 68 68)"/>
+      <ellipse cx="132" cy="68" rx="16" ry="26" fill="#D97706" transform="rotate(12 132 68)"/>
+      <ellipse cx="68" cy="68" rx="10" ry="19" fill="#FCD34D" transform="rotate(-12 68 68)"/>
+      <ellipse cx="132" cy="68" rx="10" ry="19" fill="#FCD34D" transform="rotate(12 132 68)"/>
+
+      <!-- HEAD -->
+      <circle cx="100" cy="80" r="44" fill="#F59E0B"/>
+
+      <!-- EYES -->
+      <g class="dog-eye">
+        <circle cx="82" cy="70" r="10" fill="white"/>
+        <circle cx="84" cy="72" r="6" fill="#1C1917"/>
+        <circle cx="87" cy="69" r="2" fill="white"/>
+        <!-- sparkle -->
+        <text x="77" y="63" font-size="9" fill="#FDE68A">✦</text>
+      </g>
+      <g class="dog-eye">
+        <circle cx="118" cy="70" r="10" fill="white"/>
+        <circle cx="120" cy="72" r="6" fill="#1C1917"/>
+        <circle cx="123" cy="69" r="2" fill="white"/>
+        <text x="113" y="63" font-size="9" fill="#FDE68A">✦</text>
+      </g>
+
+      <!-- SNOUT -->
+      <ellipse cx="100" cy="88" rx="18" ry="13" fill="#FCD34D"/>
+      <!-- NOSE -->
+      <ellipse cx="100" cy="82" rx="7" ry="5" fill="#1C1917"/>
+      <ellipse cx="97" cy="81" rx="2.5" ry="1.8" fill="rgba(255,255,255,0.3)"/>
+
+      <!-- JAW (animated) -->
+      <g class="dog-jaw">
+        <path d="M 83 95 Q 100 115 117 95" fill="#D97706"/>
+        <ellipse cx="100" cy="102" rx="11" ry="8" fill="#F87171"/>
+        <line x1="100" y1="95" x2="100" y2="110" stroke="#EC4899" stroke-width="2" opacity="0.4"/>
+      </g>
+
+      <!-- SPEECH BUBBLE -->
+      <g class="bubble">
+        <rect x="130" y="28" width="62" height="30" rx="14" fill="white"/>
+        <polygon points="140,58 152,58 142,67" fill="white"/>
+        <text x="161" y="48" text-anchor="middle" font-size="13" font-weight="900" fill="#F59E0B">¡Mmmm!</text>
+      </g>
+    </svg>
+  </div>
+
   <div class="players">
     <div class="player-wrap">
       <button class="player-btn paula" onclick="selectPlayer('paula')">
@@ -1983,9 +2091,7 @@ function playIntro() {
   const el = document.getElementById('screen-intro');
   buildIntroStars();
 
-  const advance = () => {
-    el.removeEventListener('click', advance);
-    clearTimeout(autoTimer);
+  const goHome = () => {
     stopIntroMusic();
     el.classList.add('outro');
     setTimeout(() => {
@@ -1997,10 +2103,24 @@ function playIntro() {
     }, 450);
   };
 
-  el.addEventListener('click', advance);
+  let musicStarted = false;
+  let dismissTimer = null;
+  const silentTimer = setTimeout(goHome, 6000); // auto-skip sin sonido si no tocan
 
-  setTimeout(() => { burstSparks(); try { playEpicIntroMusic(); } catch {} }, 900);
-  const autoTimer = setTimeout(advance, 3000);
+  el.addEventListener('click', () => {
+    if (!musicStarted) {
+      // Primer tap = gesto de usuario → AudioContext puede arrancar
+      musicStarted = true;
+      clearTimeout(silentTimer);
+      burstSparks();
+      try { getAudioCtx().resume().then(() => playEpicIntroMusic()); } catch {}
+      dismissTimer = setTimeout(goHome, 3800); // deja que suene la fanfarria entera
+    } else {
+      // Segundo tap = saltar
+      clearTimeout(dismissTimer);
+      goHome();
+    }
+  });
 }
 
 // ── INIT ─────────────────────────────────────────────────────────────────────
