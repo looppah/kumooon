@@ -220,6 +220,11 @@
   .stats-player-label {
     font-weight: 800; font-size: 1.2rem; display: flex; align-items: center; gap: 8px;
   }
+  .level-badge {
+    font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 50px;
+    background: rgba(255,255,255,0.1); color: var(--muted); border: 1px solid var(--border);
+    white-space: nowrap;
+  }
   .kpi-grid {
     display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
   }
@@ -494,6 +499,7 @@
     <div class="stats-nav">
       <button class="back-btn" id="stats-back-btn">← Volver</button>
       <div class="stats-player-label" id="stats-player-label"></div>
+      <span class="level-badge" id="stats-level-badge"></span>
     </div>
     <div class="kpi-grid">
       <div class="kpi-card">
@@ -595,7 +601,12 @@ let state = {
 
 // ── DATA ────────────────────────────────────────────────────────────────────
 
-const DEFAULT_PLAYER = { money: 0, sessions: 0, total_correct: 0, total_wrong: 0, mistakes: {}, slow: {}, sessions_log: [], streak: 0, last_played: null };
+const DEFAULT_PLAYER = { money: 0, sessions: 0, total_correct: 0, total_wrong: 0, mistakes: {}, slow: {}, sessions_log: [], prizes_log: [], streak: 0, last_played: null, level: 'basic' };
+
+const LEVEL_LABELS = {
+  basic: { name: 'Básico',  desc: 'Sumas 1 dígito',    emoji: '➕' },
+  carry: { name: 'Llevada', desc: 'Sumas con llevada',  emoji: '🔢' },
+};
 
 async function loadData() {
   try {
@@ -614,6 +625,7 @@ async function loadData() {
       if (!pd.prizes_log) pd.prizes_log = [];
       if (pd.prizes_log && !Array.isArray(pd.prizes_log))
         pd.prizes_log = Object.values(pd.prizes_log);
+      if (!pd.level) pd.level = 'basic';
     }
   } catch {
     state.data = { paula: { ...DEFAULT_PLAYER }, lucia: { ...DEFAULT_PLAYER } };
@@ -651,7 +663,22 @@ function shuffle(arr) {
   return arr;
 }
 
+function randomQuestion(level) {
+  if (level === 'carry') {
+    let a, b;
+    do {
+      a = Math.floor(Math.random() * 19) + 11; // 11–29
+      b = Math.floor(Math.random() * 9)  + 1;  // 1–9
+    } while ((a % 10) + b <= 9);
+    return { a, b, key: `${a}+${b}` };
+  }
+  const a = Math.floor(Math.random() * 9) + 1;
+  const b = Math.floor(Math.random() * 9) + 1;
+  return { a, b, key: `${a}+${b}` };
+}
+
 function generateQuestions(pd) {
+  const level = pd.level || 'basic';
   const weighted = [];
   for (const [key, count] of Object.entries(pd.mistakes || {})) {
     const [a, b] = key.split('+').map(Number);
@@ -664,17 +691,14 @@ function generateQuestions(pd) {
   shuffle(weighted);
 
   const random = [];
-  while (random.length < REPASO_START) {
-    const a = Math.floor(Math.random() * 9) + 1;
-    const b = Math.floor(Math.random() * 9) + 1;
-    random.push({ a, b, key: `${a}+${b}` });
-  }
+  while (random.length < REPASO_START) random.push(randomQuestion(level));
 
   return shuffle([...weighted.slice(0, REPASO_START), ...random]).slice(0, REPASO_START);
 }
 
 function buildRepasoTail() {
   const pd = state.data[state.player];
+  const level = pd.level || 'basic';
   const times = state.sessionTimes;
 
   // Compute mean + SD (times capped at 20s)
@@ -683,25 +707,21 @@ function buildRepasoTail() {
   const sd = Math.sqrt(capped.reduce((s, v) => s + (v - mean) ** 2, 0) / (capped.length || 1));
   state.slowThreshold = mean + sd;
 
-  const sessionSlow = new Set(times.filter(t => t.correct && t.time > state.slowThreshold).map(t => t.key));
+  const sessionSlow  = new Set(times.filter(t =>  t.correct && t.time > state.slowThreshold).map(t => t.key));
   const sessionWrong = new Set(times.filter(t => !t.correct).map(t => t.key));
 
   const pool = new Map();
-  for (const k of sessionWrong)                         pool.set(k, 0);
-  for (const k of sessionSlow)  if (!pool.has(k))       pool.set(k, 1);
-  for (const [k] of Object.entries(pd.mistakes || {}))  if (!pool.has(k)) pool.set(k, 2);
-  for (const [k] of Object.entries(pd.slow || {}))      if (!pool.has(k)) pool.set(k, 3);
+  for (const k of sessionWrong)                        pool.set(k, 0);
+  for (const k of sessionSlow)  if (!pool.has(k))      pool.set(k, 1);
+  for (const [k] of Object.entries(pd.mistakes || {})) if (!pool.has(k)) pool.set(k, 2);
+  for (const [k] of Object.entries(pd.slow || {}))     if (!pool.has(k)) pool.set(k, 3);
 
   const tail = [...pool.entries()]
     .sort((a, b) => a[1] - b[1])
     .slice(0, 10)
     .map(([key]) => { const [a, b] = key.split('+').map(Number); return { a, b, key }; });
 
-  while (tail.length < 10) {
-    const a = Math.floor(Math.random() * 9) + 1;
-    const b = Math.floor(Math.random() * 9) + 1;
-    tail.push({ a, b, key: `${a}+${b}` });
-  }
+  while (tail.length < 10) tail.push(randomQuestion(level));
 
   state.questions = [...state.questions, ...shuffle(tail)];
 }
@@ -898,7 +918,8 @@ function endSession() {
     wrong: state.sessWrong,
     accuracy,
     avg_time: avgTime,
-    mistakes_count: Object.keys(pd.mistakes).length
+    mistakes_count: Object.keys(pd.mistakes).length,
+    level: pd.level || 'basic'
   });
   if (pd.sessions_log.length > 30) pd.sessions_log = pd.sessions_log.slice(-30);
 
@@ -1302,31 +1323,37 @@ function showStatsFromProfile() { showStats(state.player, 'screen-profile'); }
 function showStats(player, backTo = 'screen-select') {
   const pd = state.data[player];
   const color = PLAYER_COLLAR[player];
-  const log = pd.sessions_log || [];
+  const currentLevel = pd.level || 'basic';
+  const levelInfo = LEVEL_LABELS[currentLevel] || LEVEL_LABELS.basic;
+
+  // Filter sessions by current level (entries without level field → 'basic')
+  const log = (pd.sessions_log || []).filter(s => (s.level || 'basic') === currentLevel);
 
   // Back button destination
   document.getElementById('stats-back-btn').onclick = () => show(backTo);
 
-  // Player label
+  // Player label + level badge
   document.getElementById('stats-player-label').innerHTML =
     dogAvatarSVG(color, 28) + ' ' + (player === 'paula' ? 'Paula' : 'Lucía');
+  document.getElementById('stats-level-badge').textContent =
+    `${levelInfo.emoji} ${levelInfo.name} · ${log.length} sesión${log.length !== 1 ? 'es' : ''}`;
 
-  // KPIs
+  // KPIs (based on filtered log)
   const best = log.length ? Math.max(...log.map(s => s.accuracy)) + '%' : '—';
   const avgT = log.length
     ? (log.reduce((s, e) => s + e.avg_time, 0) / log.length).toFixed(1) + 's'
     : '—';
-  document.getElementById('st-sessions').textContent = pd.sessions || 0;
+  document.getElementById('st-sessions').textContent = log.length || 0;
   document.getElementById('st-best').textContent = best;
   document.getElementById('st-streak').textContent = (pd.streak || 0) + (pd.streak >= 3 ? ' 🔥' : '');
   document.getElementById('st-avgtime').textContent = avgT;
 
-  // Charts
+  // Charts (filtered log)
   show('screen-stats');
   setTimeout(() => {
     drawLineChart('accuracyChart', log.map(s => s.accuracy), color, 0, 100, '%');
     drawLineChart('speedChart',    log.map(s => s.avg_time),  '#F59E0B', 0,
-      Math.max(20, ...log.map(s => s.avg_time)), 's');
+      log.length ? Math.max(20, ...log.map(s => s.avg_time)) : 20, 's');
   }, 50);
 
   // Problems list
