@@ -833,6 +833,7 @@ function checkAnswer() {
   document.getElementById('submit-btn').textContent =
     state.currentQ < QUESTIONS_PER_SESSION - 1 ? 'Siguiente →' : 'Ver resultados 🎉';
 
+  input.focus(); // Dentro del gesto del usuario — iOS mantiene el teclado abierto
   setTimeout(nextQuestion, 1200);
 }
 
