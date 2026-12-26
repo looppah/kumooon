@@ -144,15 +144,16 @@
   .wheel-container {
     position: relative; display: inline-block; margin-bottom: 24px;
   }
-  #wheelCanvas { border-radius: 50%; box-shadow: 0 8px 40px rgba(0,0,0,0.2); }
+  #wheelCanvas { border-radius: 50%; box-shadow: 0 8px 48px rgba(255,215,0,0.25), 0 0 60px rgba(0,0,0,0.6); }
   .wheel-pointer {
-    position: absolute; top: -18px; left: 50%;
+    position: absolute; top: -22px; left: 50%;
     transform: translateX(-50%);
     width: 0; height: 0;
-    border-left: 14px solid transparent;
-    border-right: 14px solid transparent;
-    border-top: 28px solid #1F2937;
-    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+    border-left: 16px solid transparent;
+    border-right: 16px solid transparent;
+    border-top: 36px solid #EF4444;
+    filter: drop-shadow(0 2px 8px rgba(239,68,68,0.8));
+    z-index: 2;
   }
   .spin-btn {
     display: block; margin: 0 auto; padding: 18px 48px;
@@ -922,52 +923,94 @@ function resizeWheelCanvas() {
   canvas.height = size;
 }
 
+function lightenColor(hex, amt = 50) {
+  return '#' + hex.replace(/^#/, '').match(/.{2}/g)
+    .map(c => Math.min(255, parseInt(c, 16) + amt).toString(16).padStart(2, '0')).join('');
+}
+
 function drawWheel(offsetAngle) {
   const canvas = document.getElementById('wheelCanvas');
   const ctx = canvas.getContext('2d');
   const cx = canvas.width / 2;
   const cy = canvas.height / 2;
-  const r = cx - 4;
+  const r = cx - 10;
   const segAngle = (Math.PI * 2) / PRIZES.length;
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+  // Outer glow ring
+  const glow = ctx.createRadialGradient(cx, cy, r * 0.88, cx, cy, r + 14);
+  glow.addColorStop(0, 'rgba(255,215,0,0.25)');
+  glow.addColorStop(1, 'rgba(255,215,0,0)');
+  ctx.beginPath(); ctx.arc(cx, cy, r + 14, 0, Math.PI * 2);
+  ctx.fillStyle = glow; ctx.fill();
+
   PRIZES.forEach((prize, i) => {
     const start = offsetAngle + i * segAngle;
-    const end = start + segAngle;
+    const end   = start + segAngle;
+    const mid   = start + segAngle / 2;
 
-    // Segment fill
+    // Radial gradient per segment
+    const grad = ctx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r);
+    grad.addColorStop(0,   prize.dark);
+    grad.addColorStop(0.55, prize.color);
+    grad.addColorStop(1,   lightenColor(prize.color, 45));
+
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.arc(cx, cy, r, start, end);
     ctx.closePath();
-    ctx.fillStyle = prize.color;
+    ctx.fillStyle = grad;
     ctx.fill();
-    ctx.strokeStyle = 'white';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // Label
+    // Label pill
+    const textR = r * 0.67;
+    const fontSize = r > 150 ? 16 : 13;
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.rotate(start + segAngle / 2);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = 'white';
-    ctx.font = 'bold 16px Segoe UI, sans-serif';
-    ctx.shadowColor = 'rgba(0,0,0,0.3)';
-    ctx.shadowBlur = 3;
-    ctx.fillText(prize.label, r - 10, 5);
+    ctx.rotate(mid);
+    ctx.font = `bold ${fontSize}px Segoe UI, sans-serif`;
+    ctx.textAlign = 'center';
+    const tw = ctx.measureText(prize.label).width;
+    const ph = fontSize + 8, pw = tw + 14;
+    // Dark pill background
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.beginPath();
+    ctx.rect(textR - pw / 2, -ph / 2, pw, ph);
+    ctx.fill();
+    // Label text
+    ctx.fillStyle = '#fff';
+    ctx.shadowColor = 'rgba(0,0,0,0.9)';
+    ctx.shadowBlur = 4;
+    ctx.fillText(prize.label, textR, fontSize * 0.36);
+    ctx.shadowBlur = 0;
     ctx.restore();
   });
 
+  // Gold outer ring
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.strokeStyle = '#FFD700'; ctx.lineWidth = 5; ctx.stroke();
+
+  // Gold dots at segment dividers
+  for (let i = 0; i < PRIZES.length; i++) {
+    const a = offsetAngle + i * segAngle;
+    ctx.beginPath();
+    ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFD700'; ctx.fill();
+  }
+
   // Center circle
-  ctx.beginPath();
-  ctx.arc(cx, cy, 20, 0, Math.PI * 2);
-  ctx.fillStyle = '#1F2937';
-  ctx.fill();
-  ctx.strokeStyle = 'white';
-  ctx.lineWidth = 3;
-  ctx.stroke();
+  const cg = ctx.createRadialGradient(cx - 4, cy - 4, 2, cx, cy, 26);
+  cg.addColorStop(0, '#6B7280'); cg.addColorStop(1, '#111827');
+  ctx.beginPath(); ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+  ctx.fillStyle = cg; ctx.fill();
+  ctx.strokeStyle = '#FFD700'; ctx.lineWidth = 3; ctx.stroke();
+
+  ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+  ctx.fillStyle = '#FFD700'; ctx.fill();
 }
 
 function pickPrize() {
@@ -986,17 +1029,10 @@ function spinWheel() {
   const segAngle = (Math.PI * 2) / PRIZES.length;
   const TAU = Math.PI * 2;
 
-  // Normalize current angle to [0, 2π) so arithmetic stays small
   const currentNorm = ((state.wheelAngle % TAU) + TAU) % TAU;
-
-  // Angle the wheel must show for prize segment to sit under the top pointer (−π/2)
   const targetNorm = (((-Math.PI / 2 - prizeIdx * segAngle - segAngle / 2) % TAU) + TAU) % TAU;
-
-  // Minimum forward rotation to reach target
   let forward = targetNorm - currentNorm;
-  if (forward < 0.01) forward += TAU; // ensure we always spin forward
-
-  // Add extra full rotations on top — always positive, always forward
+  if (forward < 0.01) forward += TAU;
   const extraRotations = (5 + Math.floor(Math.random() * 3)) * TAU;
   const finalAngle = state.wheelAngle + forward + extraRotations;
 
@@ -1006,20 +1042,28 @@ function spinWheel() {
   const duration = 4000 + Math.random() * 1500;
   const startAngle = state.wheelAngle;
   const startTime = performance.now();
+  let lastSegIdx = -1;
 
   function easeOut(t) { return 1 - Math.pow(1 - t, 4); }
+
+  // Warm up AudioContext from this user gesture so sounds work on iOS
+  getAudioCtx();
 
   function animate(now) {
     const elapsed = now - startTime;
     const t = Math.min(elapsed / duration, 1);
     const angle = startAngle + (finalAngle - startAngle) * easeOut(t);
+
+    // Tick sound each time the pointer crosses a segment boundary
+    const localAngle = ((-Math.PI / 2 - angle) % TAU + TAU) % TAU;
+    const segIdx = Math.floor(localAngle / segAngle) % PRIZES.length;
+    if (segIdx !== lastSegIdx && lastSegIdx !== -1) playWheelTick(t);
+    lastSegIdx = segIdx;
+
     state.wheelAngle = angle;
     drawWheel(angle);
-    if (t < 1) {
-      requestAnimationFrame(animate);
-    } else {
-      onWheelDone(prize);
-    }
+    if (t < 1) requestAnimationFrame(animate);
+    else onWheelDone(prize);
   }
   requestAnimationFrame(animate);
 }
@@ -1042,6 +1086,7 @@ function onWheelDone(prize) {
   document.getElementById('prize-msg').textContent = `Tu hucha total: ${total}`;
   document.getElementById('prize-reveal').classList.add('show');
 
+  playPrizeFanfare(prize.value);
   launchConfetti();
 }
 
@@ -1061,11 +1106,21 @@ function showProfile() {
   show('screen-profile');
 }
 
-// ── SOUND ────────────────────────────────────────────────────────────────────
+// ── AUDIO ────────────────────────────────────────────────────────────────────
+
+let _audioCtx = null;
+function getAudioCtx() {
+  try {
+    if (!_audioCtx || _audioCtx.state === 'closed')
+      _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (_audioCtx.state === 'suspended') _audioCtx.resume();
+    return _audioCtx;
+  } catch { return null; }
+}
 
 function playSound(type) {
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const ctx = getAudioCtx(); if (!ctx) return;
     const gain = ctx.createGain();
     gain.connect(ctx.destination);
     if (type === 'correct') {
@@ -1073,9 +1128,7 @@ function playSound(type) {
       gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
       [523, 659, 784].forEach((freq, i) => {
         const osc = ctx.createOscillator();
-        osc.connect(gain);
-        osc.type = 'sine';
-        osc.frequency.value = freq;
+        osc.connect(gain); osc.type = 'sine'; osc.frequency.value = freq;
         osc.start(ctx.currentTime + i * 0.12);
         osc.stop(ctx.currentTime + i * 0.12 + 0.2);
       });
@@ -1083,13 +1136,62 @@ function playSound(type) {
       gain.gain.setValueAtTime(0.25, ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
       const osc = ctx.createOscillator();
-      osc.connect(gain);
-      osc.type = 'sawtooth';
+      osc.connect(gain); osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(280, ctx.currentTime);
       osc.frequency.exponentialRampToValueAtTime(130, ctx.currentTime + 0.35);
-      osc.start(ctx.currentTime);
-      osc.stop(ctx.currentTime + 0.35);
+      osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.35);
     }
+  } catch(e) {}
+}
+
+function playWheelTick(progress) {
+  try {
+    const ctx = getAudioCtx(); if (!ctx) return;
+    const gain = ctx.createGain();
+    gain.connect(ctx.destination);
+    const osc = ctx.createOscillator();
+    osc.connect(gain);
+    osc.type = 'triangle';
+    osc.frequency.value = 350 + (1 - progress) * 550;
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.045);
+  } catch(e) {}
+}
+
+function playPrizeFanfare(value) {
+  try {
+    const ctx = getAudioCtx(); if (!ctx) return;
+    const master = ctx.createGain();
+    master.connect(ctx.destination);
+    let notes, gaps, totalDur;
+    if (value >= 5) {
+      notes = [523, 523, 659, 784, 1047, 784, 1047];
+      gaps  = [0.09, 0.09, 0.11, 0.11, 0.26, 0.11, 0];
+      totalDur = 1.6;
+    } else if (value >= 1) {
+      notes = [523, 659, 784, 1047];
+      gaps  = [0.11, 0.11, 0.11, 0];
+      totalDur = 0.9;
+    } else {
+      notes = [659, 880];
+      gaps  = [0.12, 0];
+      totalDur = 0.5;
+    }
+    let t = ctx.currentTime + 0.05;
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.connect(g); g.connect(master);
+      osc.type = 'sine'; osc.frequency.value = freq;
+      g.gain.setValueAtTime(0.28, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      osc.start(t); osc.stop(t + 0.25);
+      t += gaps[i];
+    });
+    master.gain.setValueAtTime(1, ctx.currentTime);
+    master.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + totalDur);
   } catch(e) {}
 }
 
