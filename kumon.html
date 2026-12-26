@@ -521,10 +521,7 @@
       <div class="stats-player-label" id="stats-player-label"></div>
       <span class="level-badge" id="stats-level-badge"></span>
     </div>
-    <div style="display:flex;gap:8px;margin-bottom:4px">
-      <button class="stats-filter-btn active" id="filter-all"    onclick="setStatsFilter('all')">Todo el historial</button>
-      <button class="stats-filter-btn"        id="filter-level"  onclick="setStatsFilter('level')">Este nivel</button>
-    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px" id="stats-filter-bar"></div>
     <div class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-val" id="st-sessions">—</div>
@@ -1414,8 +1411,8 @@ let _statsPlayer = null, _statsBack = 'screen-select', _statsFilter = 'all';
 
 function setStatsFilter(f) {
   _statsFilter = f;
-  document.getElementById('filter-all').classList.toggle('active', f === 'all');
-  document.getElementById('filter-level').classList.toggle('active', f === 'level');
+  document.querySelectorAll('.stats-filter-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.filter === f));
   showStats(_statsPlayer, _statsBack);
 }
 
@@ -1426,11 +1423,26 @@ function showStats(player, backTo = 'screen-select') {
   const currentLevel = pd.level || 'basic';
   const levelInfo = LEVEL_LABELS[currentLevel] || LEVEL_LABELS.basic;
 
-  // Filter by level or show all
+  // Build filter bar: "Todo" + one button per level that has sessions
   const allLog = pd.sessions_log || [];
-  const log = _statsFilter === 'level'
-    ? allLog.filter(s => (s.level || 'basic') === currentLevel)
-    : allLog;
+  const levelsInLog = [...new Set(allLog.map(s => s.level || 'basic'))];
+  const bar = document.getElementById('stats-filter-bar');
+  bar.innerHTML = '';
+  const addBtn = (label, f) => {
+    const b = document.createElement('button');
+    b.className = 'stats-filter-btn' + (_statsFilter === f ? ' active' : '');
+    b.dataset.filter = f;
+    b.textContent = label;
+    b.onclick = () => setStatsFilter(f);
+    bar.appendChild(b);
+  };
+  addBtn('Todo', 'all');
+  levelsInLog.forEach(lv => addBtn((LEVEL_LABELS[lv] || { emoji: '?', name: lv }).emoji + ' ' + (LEVEL_LABELS[lv] || { name: lv }).name, lv));
+
+  // Filter log
+  const log = _statsFilter === 'all'
+    ? allLog
+    : allLog.filter(s => (s.level || 'basic') === _statsFilter);
 
   // Back button destination
   document.getElementById('stats-back-btn').onclick = () => show(backTo);
