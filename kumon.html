@@ -1473,9 +1473,8 @@ function showStats(player, backTo = 'screen-select') {
   // Charts (filtered log)
   show('screen-stats');
   setTimeout(() => {
-    drawLineChart('accuracyChart', log.map(s => s.accuracy), color, 0, 100, '%');
-    drawLineChart('speedChart',    log.map(s => s.avg_time),  '#F59E0B', 0,
-      log.length ? Math.max(20, ...log.map(s => s.avg_time)) : 20, 's');
+    drawLineChart('accuracyChart', log.map(s => s.accuracy), color, '%');
+    drawLineChart('speedChart',    log.map(s => s.avg_time),  '#F59E0B', 's');
   }, 50);
 
   // Problems list
@@ -1522,7 +1521,7 @@ function showStats(player, backTo = 'screen-select') {
   }
 }
 
-function drawLineChart(canvasId, data, color, min, max, unit) {
+function drawLineChart(canvasId, data, color, unit) {
   const canvas = document.getElementById(canvasId);
   const wrap = canvas.parentElement;
   const dpr = window.devicePixelRatio || 1;
@@ -1549,10 +1548,15 @@ function drawLineChart(canvasId, data, color, min, max, unit) {
     return;
   }
 
-  const actualMax = max || Math.max(...d) * 1.1;
+  const rawMin = Math.min(...d);
+  const rawMax = Math.max(...d);
+  const margin = (rawMax - rawMin) * 0.15 || rawMax * 0.1 || 1;
+  const min = Math.max(0, rawMin - margin);
+  const max = rawMax + margin;
+
   const pts = d.map((v, i) => ({
     x: pad.left + (i / (d.length - 1)) * w,
-    y: pad.top + ((actualMax - Math.max(min, Math.min(actualMax, v))) / (actualMax - min)) * h
+    y: pad.top + ((max - Math.max(min, Math.min(max, v))) / (max - min)) * h
   }));
 
   function draw(hoverIdx = -1) {
@@ -1567,7 +1571,7 @@ function drawLineChart(canvasId, data, color, min, max, unit) {
       ctx.fillStyle = '#444';
       ctx.font = '10px Segoe UI, sans-serif';
       ctx.textAlign = 'right';
-      ctx.fillText(Math.round(actualMax - t * (actualMax - min)) + unit, pad.left - 5, y + 4);
+      ctx.fillText(Math.round(max - t * (max - min)) + unit, pad.left - 5, y + 4);
     });
 
     // Gradient fill
