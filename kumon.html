@@ -580,6 +580,7 @@ let state = {
   slowThreshold: null,
   isPaused: false,
   pausedElapsed: 0,
+  sessionSnapshot: null,
 };
 
 // ── DATA ────────────────────────────────────────────────────────────────────
@@ -697,7 +698,13 @@ function show(id) {
   document.getElementById(id).classList.add('active');
 }
 
-function goHome() { show('screen-select'); }
+function goHome() {
+  if (state.sessionSnapshot) {
+    state.data[state.player] = state.sessionSnapshot;
+    state.sessionSnapshot = null;
+  }
+  show('screen-select');
+}
 
 function selectPlayer(name) {
   state.player = name;
@@ -706,6 +713,7 @@ function selectPlayer(name) {
 
 function startSession() {
   const pd = state.data[state.player];
+  state.sessionSnapshot = JSON.parse(JSON.stringify(pd));
   state.questions = generateQuestions(pd);
   state.currentQ = 0;
   state.sessCorrect = 0;
@@ -879,6 +887,7 @@ function endSession() {
     pd.last_played = today;
   }
 
+  state.sessionSnapshot = null; // sesión completada — no revertir si vuelven al inicio
   saveData();
   goToWheel(`${state.sessCorrect} aciertos y ${state.sessWrong} errores — ¡gira para ganar dinero!`);
 }
