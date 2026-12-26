@@ -737,12 +737,16 @@ function buildRepasoTail() {
   for (const [k] of Object.entries(pd.mistakes || {})) if (!pool.has(k)) pool.set(k, 2);
   for (const [k] of Object.entries(pd.slow || {}))     if (!pool.has(k)) pool.set(k, 3);
 
-  const tail = [...pool.entries()]
+  const poolQuestions = [...pool.entries()]
     .sort((a, b) => a[1] - b[1])
-    .slice(0, 10)
     .map(([key]) => { const [a, b] = key.split('+').map(Number); return { a, b, key }; });
 
-  while (tail.length < 10) tail.push(randomQuestion(level));
+  const tail = [];
+  if (poolQuestions.length > 0) {
+    while (tail.length < 10) tail.push(poolQuestions[tail.length % poolQuestions.length]);
+  } else {
+    while (tail.length < 10) tail.push(randomQuestion(level));
+  }
 
   state.questions = [...state.questions, ...shuffle(tail)];
 }
