@@ -524,6 +524,10 @@
       <div class="chart-title">Puntos a trabajar</div>
       <div id="problems-list"></div>
     </div>
+    <div class="chart-card">
+      <div class="chart-title">Historial ruleta 🎰</div>
+      <div id="prizes-list"></div>
+    </div>
   </div>
 </div>
 
@@ -604,6 +608,9 @@ async function loadData() {
       if (!pd.sessions_log) pd.sessions_log = [];
       if (!pd.mistakes) pd.mistakes = {};
       if (!pd.slow) pd.slow = {};
+      if (!pd.prizes_log) pd.prizes_log = [];
+      if (pd.prizes_log && !Array.isArray(pd.prizes_log))
+        pd.prizes_log = Object.values(pd.prizes_log);
     }
   } catch {
     state.data = { paula: { ...DEFAULT_PLAYER }, lucia: { ...DEFAULT_PLAYER } };
@@ -1019,8 +1026,15 @@ function spinWheel() {
 }
 
 function onWheelDone(prize) {
-  // Add money
-  state.data[state.player].money = +(state.data[state.player].money + prize.value).toFixed(2);
+  const pd = state.data[state.player];
+  pd.money = +(pd.money + prize.value).toFixed(2);
+  if (!pd.prizes_log) pd.prizes_log = [];
+  pd.prizes_log.push({
+    date: new Date().toISOString().slice(0, 16).replace('T', ' '),
+    label: prize.label,
+    value: prize.value
+  });
+  if (pd.prizes_log.length > 100) pd.prizes_log = pd.prizes_log.slice(-100);
   saveData();
   updateBadges();
 
@@ -1187,6 +1201,23 @@ function showStats(player, backTo = 'screen-select') {
         <span class="problem-badge badge-slow">⚡ lenta ×${count}</span>
       </div>`;
     }
+  }
+
+  // Prizes log
+  const prizesList = document.getElementById('prizes-list');
+  const prizes = (pd.prizes_log || []).slice().reverse();
+  if (!prizes.length) {
+    prizesList.innerHTML = '<div class="no-problems">Sin ruletas aún</div>';
+  } else {
+    const total = prizes.reduce((s, p) => s + p.value, 0).toFixed(2).replace('.', ',');
+    prizesList.innerHTML = `<div style="font-size:0.85rem;color:var(--muted);margin-bottom:12px">${prizes.length} giros · total ganado: <strong style="color:#F59E0B">${total} €</strong></div>`;
+    prizesList.innerHTML += prizes.slice(0, 20).map(p =>
+      `<div class="problem-item">
+        <span style="font-size:0.85rem;color:var(--muted)">${p.date}</span>
+        <span class="problem-badge" style="background:rgba(245,158,11,0.15);color:#F59E0B">${p.label}</span>
+      </div>`
+    ).join('');
+    if (prizes.length > 20) prizesList.innerHTML += `<div class="no-problems" style="font-size:0.8rem">+${prizes.length - 20} giros anteriores</div>`;
   }
 }
 
