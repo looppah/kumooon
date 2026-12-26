@@ -772,7 +772,6 @@ function renderQuestion() {
   const input = document.getElementById('answer-input');
   input.value = '';
   input.className = 'answer-input';
-  input.disabled = false;
   state.answered = false;
   state.isPaused = false;
   state.pausedElapsed = 0;
@@ -803,7 +802,6 @@ function checkAnswer() {
 
   const elapsed = Math.min(state.pausedElapsed + (Date.now() - state.questionStartTime) / 1000, 20);
   state.answered = true;
-  input.disabled = true;
 
   const card = document.getElementById('question-card');
   const feedback = document.getElementById('q-feedback');
@@ -1132,8 +1130,8 @@ function togglePause() {
     state.isPaused = false;
     document.getElementById('pause-overlay').classList.remove('active');
     document.getElementById('pause-btn').textContent = '⏸';
-    if (!state.answered) document.getElementById('answer-input').disabled = false;
-    setTimeout(() => { if (!state.answered) document.getElementById('answer-input').focus(); }, 50);
+    document.getElementById('answer-input').disabled = false;
+    document.getElementById('answer-input').focus();
   } else {
     state.pausedElapsed += (Date.now() - state.questionStartTime) / 1000;
     state.isPaused = true;
