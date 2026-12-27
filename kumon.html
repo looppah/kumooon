@@ -1254,12 +1254,12 @@ function dogAvatarSVG(collarColor, size = 80) {
 }
 
 const PRIZES = [
-  { label: '10¢',  value: 0.10, prob: 0.60,  color: '#FF6B6B', dark: '#CC4444', text: '🪙 10 céntimos' },
-  { label: '20¢',  value: 0.20, prob: 0.25,  color: '#FFD93D', dark: '#CC9900', text: '⭐ 20 céntimos' },
-  { label: '50¢',  value: 0.50, prob: 0.10,  color: '#6BCB77', dark: '#3A8A44', text: '🌟 50 céntimos' },
-  { label: '1 €',  value: 1.00, prob: 0.035, color: '#4D96FF', dark: '#1A5FCC', text: '💎 1 Euro' },
-  { label: '5 €',  value: 5.00, prob: 0.01,  color: '#C77DFF', dark: '#8833CC', text: '🏆 5 Euros' },
-  { label: '10 €', value: 10.0, prob: 0.005, color: '#FF9F1C', dark: '#CC6600', text: '👑 10 Euros' },
+  { label: '0.10€', value: 0.10, prob: 0.60,  color: '#FF6B6B', dark: '#CC4444', text: '🪙 10 céntimos' },
+  { label: '0.20€', value: 0.20, prob: 0.25,  color: '#FFD93D', dark: '#CC9900', text: '⭐ 20 céntimos' },
+  { label: '0.50€', value: 0.50, prob: 0.10,  color: '#6BCB77', dark: '#3A8A44', text: '🌟 50 céntimos' },
+  { label: '1 €',   value: 1.00, prob: 0.035, color: '#4D96FF', dark: '#1A5FCC', text: '💎 1 Euro' },
+  { label: '5 €',   value: 5.00, prob: 0.01,  color: '#C77DFF', dark: '#8833CC', text: '🏆 5 Euros' },
+  { label: '10 €',  value: 10.0, prob: 0.005, color: '#FF9F1C', dark: '#CC6600', text: '👑 10 Euros' },
 ];
 
 let state = {
@@ -1279,6 +1279,8 @@ let state = {
   sessionSnapshot: null,
   sessionPenalty: 0,
   sessionPrizes: null,
+  capturedPenalty: 0,
+  pendingPrizeDelta: 0,
 };
 
 // ── DATA ────────────────────────────────────────────────────────────────────
@@ -1319,13 +1321,52 @@ async function loadData() {
 }
 
 async function saveData() {
+  // Capture and clear deltas before any await to avoid concurrent save conflicts
+  const thisPenalty = state.capturedPenalty;
+  const thisPrize = state.pendingPrizeDelta;
+  state.capturedPenalty = 0;
+  state.pendingPrizeDelta = 0;
+
   try {
+    let fresh = null;
+    try {
+      const r = await fetch(FIREBASE_URL);
+      if (r.ok) fresh = await r.json();
+    } catch {}
+
+    if (fresh) {
+      for (const player of ['paula', 'lucia']) {
+        const pd = state.data[player];
+        const fp = fresh[player];
+        if (!fp || !pd) continue;
+        // Always preserve level from Firebase so admin PATCHes are never overwritten
+        if (fp.level) pd.level = fp.level;
+        // Preserve money for the player who is NOT in an active session
+        if (player !== state.player) {
+          pd.money = fp.money ?? pd.money;
+        }
+      }
+      // For the active player: apply only the deltas from this session on top of fresh Firebase money
+      if (state.player && (thisPenalty > 0 || thisPrize > 0)) {
+        const pd = state.data[state.player];
+        const fp = fresh[state.player];
+        if (fp) {
+          pd.money = +((fp.money ?? pd.money) + thisPenalty + thisPrize).toFixed(2);
+        }
+      }
+    }
+
     await fetch(FIREBASE_URL, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(state.data)
     });
-  } catch { /* datos en memoria si falla la red */ }
+  } catch(e) {
+    console.error('saveData error', e);
+    // Restore deltas on failure so the next save can try again
+    if (thisPenalty) state.capturedPenalty = thisPenalty;
+    if (thisPrize) state.pendingPrizeDelta = thisPrize;
+  }
 }
 
 function updateBadges() {
@@ -1806,6 +1847,7 @@ function endSession() {
   }
 
   state.sessionSnapshot = null;
+  state.capturedPenalty = state.sessionPenalty;
   pd.money = +(pd.money + state.sessionPenalty).toFixed(2);
   state.sessionPenalty = 0;
 
@@ -1859,6 +1901,7 @@ function startPrizeMechanic(type) {
 
 function onMgPrizeDone(prize) {
   const pd = state.data[state.player];
+  state.pendingPrizeDelta = prize.value;
   pd.money = +(pd.money + prize.value).toFixed(2);
   if (!pd.prizes_log) pd.prizes_log = [];
   pd.prizes_log.push({ date: new Date().toISOString().slice(0,16).replace('T',' '), label: prize.label, value: prize.value });
@@ -1983,7 +2026,7 @@ function openChest() {
 
 // ── SLOTS ────────────────────────────────────────────────────────────────────
 const SLOT_SYMBOLS = ['🍒','🍋','🍊','⭐','💎','🏆','👑'];
-const SLOT_COMBOS = { '10¢':['🍒','🍒','🍋'],'20¢':['🍋','🍋','🍊'],'50¢':['⭐','⭐','⭐'],'1 €':['💎','💎','💎'],'5 €':['🏆','🏆','🏆'],'10 €':['👑','👑','👑'] };
+const SLOT_COMBOS = { '0.10€':['🍒','🍒','🍋'],'0.20€':['🍋','🍋','🍊'],'0.50€':['⭐','⭐','⭐'],'1 €':['💎','💎','💎'],'5 €':['🏆','🏆','🏆'],'10 €':['👑','👑','👑'] };
 let _slotsSpun = false;
 function initSlots() {
   _slotsSpun = false;
@@ -2065,7 +2108,7 @@ function checkScratchComplete(canvas) {
 
 // ── DICE ─────────────────────────────────────────────────────────────────────
 const DICE_DOTS = { 1:[[1,1]], 2:[[0,0],[2,2]], 3:[[0,0],[1,1],[2,2]], 4:[[0,0],[2,0],[0,2],[2,2]], 5:[[0,0],[2,0],[1,1],[0,2],[2,2]], 6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]] };
-const PRIZE_DICE = { '10¢':[1,2],'20¢':[2,3],'50¢':[3,4],'1 €':[5,4],'5 €':[5,5],'10 €':[6,6] };
+const PRIZE_DICE = { '0.10€':[1,2],'0.20€':[2,3],'0.50€':[3,4],'1 €':[5,4],'5 €':[5,5],'10 €':[6,6] };
 let _diceRolled = false;
 function renderDie(elId, face) {
   const el = document.getElementById(elId);
@@ -2292,6 +2335,7 @@ function spinWheel() {
 
 function onWheelDone(prize) {
   const pd = state.data[state.player];
+  state.pendingPrizeDelta = prize.value;
   pd.money = +(pd.money + prize.value).toFixed(2);
   if (!pd.prizes_log) pd.prizes_log = [];
   pd.prizes_log.push({
