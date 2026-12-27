@@ -1254,9 +1254,9 @@ function dogAvatarSVG(collarColor, size = 80) {
 }
 
 const PRIZES = [
-  { label: '10c',  value: 0.10, prob: 0.60,  color: '#FF6B6B', dark: '#CC4444', text: '🪙 10 céntimos' },
-  { label: '20c',  value: 0.20, prob: 0.25,  color: '#FFD93D', dark: '#CC9900', text: '⭐ 20 céntimos' },
-  { label: '50c',  value: 0.50, prob: 0.10,  color: '#6BCB77', dark: '#3A8A44', text: '🌟 50 céntimos' },
+  { label: '10¢',  value: 0.10, prob: 0.60,  color: '#FF6B6B', dark: '#CC4444', text: '🪙 10 céntimos' },
+  { label: '20¢',  value: 0.20, prob: 0.25,  color: '#FFD93D', dark: '#CC9900', text: '⭐ 20 céntimos' },
+  { label: '50¢',  value: 0.50, prob: 0.10,  color: '#6BCB77', dark: '#3A8A44', text: '🌟 50 céntimos' },
   { label: '1 €',  value: 1.00, prob: 0.035, color: '#4D96FF', dark: '#1A5FCC', text: '💎 1 Euro' },
   { label: '5 €',  value: 5.00, prob: 0.01,  color: '#C77DFF', dark: '#8833CC', text: '🏆 5 Euros' },
   { label: '10 €', value: 10.0, prob: 0.005, color: '#FF9F1C', dark: '#CC6600', text: '👑 10 Euros' },
@@ -1983,7 +1983,7 @@ function openChest() {
 
 // ── SLOTS ────────────────────────────────────────────────────────────────────
 const SLOT_SYMBOLS = ['🍒','🍋','🍊','⭐','💎','🏆','👑'];
-const SLOT_COMBOS = { '10c':['🍒','🍒','🍋'],'20c':['🍋','🍋','🍊'],'50c':['⭐','⭐','⭐'],'1 €':['💎','💎','💎'],'5 €':['🏆','🏆','🏆'],'10 €':['👑','👑','👑'] };
+const SLOT_COMBOS = { '10¢':['🍒','🍒','🍋'],'20¢':['🍋','🍋','🍊'],'50¢':['⭐','⭐','⭐'],'1 €':['💎','💎','💎'],'5 €':['🏆','🏆','🏆'],'10 €':['👑','👑','👑'] };
 let _slotsSpun = false;
 function initSlots() {
   _slotsSpun = false;
@@ -2065,7 +2065,7 @@ function checkScratchComplete(canvas) {
 
 // ── DICE ─────────────────────────────────────────────────────────────────────
 const DICE_DOTS = { 1:[[1,1]], 2:[[0,0],[2,2]], 3:[[0,0],[1,1],[2,2]], 4:[[0,0],[2,0],[0,2],[2,2]], 5:[[0,0],[2,0],[1,1],[0,2],[2,2]], 6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]] };
-const PRIZE_DICE = { '10c':[1,2],'20c':[2,3],'50c':[3,4],'1 €':[5,4],'5 €':[5,5],'10 €':[6,6] };
+const PRIZE_DICE = { '10¢':[1,2],'20¢':[2,3],'50¢':[3,4],'1 €':[5,4],'5 €':[5,5],'10 €':[6,6] };
 let _diceRolled = false;
 function renderDie(elId, face) {
   const el = document.getElementById(elId);
