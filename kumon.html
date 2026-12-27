@@ -1470,7 +1470,89 @@ function updateStreakDisplay(player) {
   el.textContent = `${streak >= 7 ? '🔥🔥' : '🔥'} ${streak} ${streak === 1 ? 'día' : 'días'} seguidos`;
 }
 
+function playSelectSound(name) {
+  const choice = Math.floor(Math.random() * 3);
+  if (choice === 0) playSelectJingle(name);
+  else if (choice === 1) playSelectDrumroll();
+  else playSelectVoice(name);
+}
+
+function playSelectJingle(name) {
+  try {
+    const ctx = getAudioCtx(); if (!ctx) return;
+    const t = ctx.currentTime;
+    const isP = name === 'paula';
+    // Paula: Do-Mi-Sol-Do (alegre, agudo)   Lucía: Sol-Si-Re-Sol (épico)
+    const notes = isP ? [523, 659, 784, 1047] : [392, 494, 587, 784];
+    const wave  = isP ? 'square' : 'sawtooth';
+    const cutoff = isP ? 3200 : 1800;
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const filt = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      osc.connect(filt); filt.connect(g); g.connect(ctx.destination);
+      osc.type = wave; osc.frequency.value = freq;
+      filt.type = 'lowpass'; filt.frequency.value = cutoff;
+      const on = t + i * 0.13;
+      g.gain.setValueAtTime(0, on);
+      g.gain.linearRampToValueAtTime(0.18, on + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, on + 0.22);
+      osc.start(on); osc.stop(on + 0.25);
+    });
+  } catch(e) {}
+}
+
+function playSelectDrumroll() {
+  try {
+    const ctx = getAudioCtx(); if (!ctx) return;
+    const t = ctx.currentTime;
+    // Redoble acelerado
+    let now = t, gap = 0.12;
+    while (now < t + 0.85) {
+      const vol = 0.12 + (now - t) / 0.85 * 0.15;
+      const sz = Math.floor(ctx.sampleRate * 0.04);
+      const buf = ctx.createBuffer(1, sz, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < sz; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / sz, 3);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const hpf = ctx.createBiquadFilter();
+      hpf.type = 'highpass'; hpf.frequency.value = 1800;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(vol, now);
+      src.connect(hpf); hpf.connect(g); g.connect(ctx.destination);
+      src.start(now); src.stop(now + 0.04);
+      now += gap; gap = Math.max(0.028, gap * 0.9);
+    }
+    // Platillo al final
+    const ct = t + 0.9;
+    const csz = Math.floor(ctx.sampleRate * 0.6);
+    const cbuf = ctx.createBuffer(1, csz, ctx.sampleRate);
+    const cd = cbuf.getChannelData(0);
+    for (let i = 0; i < csz; i++) cd[i] = Math.random() * 2 - 1;
+    const csrc = ctx.createBufferSource(); csrc.buffer = cbuf;
+    const chpf = ctx.createBiquadFilter();
+    chpf.type = 'highpass'; chpf.frequency.value = 5000;
+    const cg = ctx.createGain();
+    cg.gain.setValueAtTime(0.38, ct);
+    cg.gain.exponentialRampToValueAtTime(0.001, ct + 0.55);
+    csrc.connect(chpf); chpf.connect(cg); cg.connect(ctx.destination);
+    csrc.start(ct); csrc.stop(ct + 0.6);
+  } catch(e) {}
+}
+
+function playSelectVoice(name) {
+  try {
+    if (!window.speechSynthesis) { playSelectJingle(name); return; }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(name === 'paula' ? '¡Paula!' : '¡Lucía!');
+    u.lang = 'es-ES'; u.pitch = 1.4; u.rate = 0.85; u.volume = 1;
+    window.speechSynthesis.speak(u);
+  } catch(e) { playSelectJingle(name); }
+}
+
 function showPlayerReady(name) {
+  playSelectSound(name);
   return new Promise(resolve => {
     const isP = name === 'paula';
     const grad = isP
