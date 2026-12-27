@@ -45,16 +45,89 @@
     box-shadow: var(--shadow);
     transition: transform 0.15s, box-shadow 0.15s;
     display: flex; flex-direction: column; align-items: center; gap: 12px;
+    position: relative;
   }
-  .player-btn:hover { transform: translateY(-4px); box-shadow: 0 8px 30px rgba(0,0,0,0.15); }
-  .player-btn.paula { background: linear-gradient(135deg, #FFB3D1, var(--paula)); color: white; }
-  .player-btn.lucia { background: linear-gradient(135deg, #C4B5FD, var(--lucia)); color: white; }
+  .player-btn:hover { transform: translateY(-4px); }
+  .player-btn.paula {
+    background: linear-gradient(135deg, #FFB3D1, var(--paula)); color: white;
+    animation: glowPaula 1.8s ease-in-out infinite alternate;
+  }
+  .player-btn.lucia {
+    background: linear-gradient(135deg, #C4B5FD, var(--lucia)); color: white;
+    animation: glowLucia 1.8s ease-in-out infinite alternate;
+  }
+  @keyframes glowPaula {
+    from { box-shadow: 0 4px 15px rgba(255,107,157,0.4); }
+    to   { box-shadow: 0 0 28px rgba(255,107,157,0.9), 0 0 55px rgba(255,107,157,0.35), inset 0 0 18px rgba(255,255,255,0.12); }
+  }
+  @keyframes glowLucia {
+    from { box-shadow: 0 4px 15px rgba(167,139,250,0.4); }
+    to   { box-shadow: 0 0 28px rgba(167,139,250,0.9), 0 0 55px rgba(167,139,250,0.35), inset 0 0 18px rgba(255,255,255,0.12); }
+  }
+  .player-num {
+    position: absolute; top: 8px; left: 10px;
+    font-size: 0.72rem; font-weight: 900; letter-spacing: 2px;
+    color: rgba(255,255,255,0.75);
+    background: rgba(0,0,0,0.25); padding: 2px 7px; border-radius: 4px;
+  }
   .player-btn .avatar { font-size: 3.5rem; }
   .player-btn .money-badge {
     background: rgba(255,255,255,0.3);
     border-radius: 50px; padding: 4px 12px;
     font-size: 0.95rem;
   }
+
+  /* ── ARCADE HOME ── */
+  #screen-select .title {
+    animation: neonTitle 3s ease-in-out infinite alternate;
+  }
+  @keyframes neonTitle {
+    0%   { color:#FDE68A; text-shadow:0 0 10px #FDE68A,0 0 25px #F59E0B,0 0 50px #F59E0B; }
+    40%  { color:#F9A8D4; text-shadow:0 0 10px #F9A8D4,0 0 25px #FF6B9D,0 0 50px #FF6B9D; }
+    70%  { color:#C4B5FD; text-shadow:0 0 10px #C4B5FD,0 0 25px #A78BFA,0 0 55px #A78BFA; }
+    100% { color:#FDE68A; text-shadow:0 0 14px #FDE68A,0 0 35px #F59E0B,0 0 70px #F59E0B,0 0 120px #F59E0B; }
+  }
+  #champion-banner {
+    display:none; align-items:center; justify-content:center; gap:10px;
+    margin:10px auto; padding:8px 22px;
+    background:linear-gradient(135deg,rgba(0,0,0,0.55),rgba(20,0,40,0.55));
+    border:2px solid #FFD700; border-radius:14px;
+    animation:bannerGlow 1.6s ease-in-out infinite alternate;
+  }
+  @keyframes bannerGlow {
+    from { box-shadow:0 0 10px rgba(255,215,0,0.4); }
+    to   { box-shadow:0 0 22px rgba(255,215,0,0.85),inset 0 0 12px rgba(255,215,0,0.08); }
+  }
+  #champ-label { font-size:0.78rem; font-weight:900; letter-spacing:2px; color:#FFD700; }
+  #champ-name  { font-size:1.1rem; font-weight:900; }
+  #champ-amount{ font-size:1rem; font-weight:800; color:#FDE68A; }
+  .streak-display {
+    display:none; align-items:center; justify-content:center; gap:5px;
+    font-size:0.82rem; font-weight:800; color:#FDE68A;
+    margin-top:4px; letter-spacing:0.5px;
+    animation:streakPop 1s ease-in-out infinite alternate;
+  }
+  @keyframes streakPop {
+    from { transform:scale(1); }
+    to   { transform:scale(1.06); }
+  }
+  /* Player ready flash */
+  #player-ready-flash {
+    position:fixed; inset:0; z-index:3000;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px;
+    animation:readyIn 1.3s ease-out forwards;
+  }
+  @keyframes readyIn {
+    0%  { opacity:0; transform:scale(1.15); }
+    12% { opacity:1; transform:scale(1); }
+    80% { opacity:1; }
+    100%{ opacity:0; }
+  }
+  .ready-p-label { font-size:1rem; font-weight:900; letter-spacing:4px; color:rgba(255,255,255,0.75); animation:fadeUp 0.3s ease 0.1s both; }
+  .ready-avatar  { font-size:5rem; animation:namePop 0.4s cubic-bezier(0.34,1.56,0.64,1) 0.15s both; }
+  .ready-name    { font-size:3.5rem; font-weight:900; color:white; text-shadow:0 2px 24px rgba(0,0,0,0.4); animation:namePop 0.4s cubic-bezier(0.34,1.56,0.64,1) 0.25s both; }
+  .ready-text    { font-size:1.6rem; font-weight:900; letter-spacing:5px; color:rgba(255,255,255,0.9); animation:fadeUp 0.3s ease 0.5s both; }
+  @keyframes namePop { from{transform:scale(0.3);opacity:0} to{transform:scale(1);opacity:1} }
 
   /* EXERCISE */
   .header {
@@ -501,23 +574,32 @@
   <div class="title">💰 Gana Pasta 💰</div>
   <div class="subtitle">¿Quién juega hoy? · Feliz Navidad 🎁</div>
 
+  <div id="champion-banner">
+    <span id="champ-label">🏆 LÍDER</span>
+    <span id="champ-name"></span>
+    <span id="champ-amount"></span>
+  </div>
 
   <div class="players">
     <div class="player-wrap">
       <button class="player-btn paula" onclick="selectPlayer('paula')">
+        <span class="player-num">P1</span>
         <span class="avatar" id="paula-avatar"></span>
         <span>Paula</span>
         <span class="money-badge" id="paula-money-badge">0,00 €</span>
       </button>
       <button class="stats-link-btn" onclick="showStats('paula')">📊 Estadísticas</button>
+      <div class="streak-display" id="paula-streak"></div>
     </div>
     <div class="player-wrap">
       <button class="player-btn lucia" onclick="selectPlayer('lucia')">
+        <span class="player-num">P2</span>
         <span class="avatar" id="lucia-avatar"></span>
         <span>Lucía</span>
         <span class="money-badge" id="lucia-money-badge">0,00 €</span>
       </button>
       <button class="stats-link-btn" onclick="showStats('lucia')">📊 Estadísticas</button>
+      <div class="streak-display" id="lucia-streak"></div>
     </div>
   </div>
 </div>
@@ -851,6 +933,83 @@ function buildRepasoTail() {
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
+  if (id === 'screen-select') animateHomeEntry();
+}
+
+function animateHomeEntry() {
+  if (!state.data) return;
+  animateCounter('paula-money-badge', state.data.paula.money);
+  animateCounter('lucia-money-badge', state.data.lucia.money);
+  updateChampionBanner();
+  updateStreakDisplay('paula');
+  updateStreakDisplay('lucia');
+}
+
+function animateCounter(id, target) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const duration = 900;
+  const start = performance.now();
+  function tick(now) {
+    const p = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = formatMoney(target * eased);
+    if (p < 1) requestAnimationFrame(tick);
+    else el.textContent = formatMoney(target);
+  }
+  el.textContent = formatMoney(0);
+  requestAnimationFrame(tick);
+}
+
+function updateChampionBanner() {
+  const banner = document.getElementById('champion-banner');
+  if (!banner || !state.data) return;
+  const pm = state.data.paula.money, lm = state.data.lucia.money;
+  if (pm === 0 && lm === 0) { banner.style.display = 'none'; return; }
+  banner.style.display = 'flex';
+  const nameEl = document.getElementById('champ-name');
+  const amountEl = document.getElementById('champ-amount');
+  if (pm === lm) {
+    document.getElementById('champ-label').textContent = '⚔️ EMPATE';
+    nameEl.textContent = '';
+    amountEl.textContent = formatMoney(pm);
+  } else {
+    const leader = pm > lm ? 'paula' : 'lucia';
+    document.getElementById('champ-label').textContent = '🏆 LÍDER';
+    nameEl.textContent = leader === 'paula' ? 'Paula' : 'Lucía';
+    nameEl.style.color = leader === 'paula' ? '#FF6B9D' : '#A78BFA';
+    amountEl.textContent = formatMoney(Math.max(pm, lm));
+  }
+}
+
+function updateStreakDisplay(player) {
+  const el = document.getElementById(`${player}-streak`);
+  if (!el || !state.data) return;
+  const streak = state.data[player]?.streak || 0;
+  if (streak < 1) { el.style.display = 'none'; return; }
+  el.style.display = 'flex';
+  el.textContent = `${streak >= 7 ? '🔥🔥' : '🔥'} ${streak} ${streak === 1 ? 'día' : 'días'} seguidos`;
+}
+
+function showPlayerReady(name) {
+  return new Promise(resolve => {
+    const isP = name === 'paula';
+    const grad = isP
+      ? 'linear-gradient(135deg,#FF6B9D,#c94480)'
+      : 'linear-gradient(135deg,#A78BFA,#7c3aed)';
+    const flash = document.createElement('div');
+    flash.id = 'player-ready-flash';
+    flash.style.background = grad;
+    const avatarHTML = document.getElementById(`${name}-avatar`)?.innerHTML || '';
+    flash.innerHTML = `
+      <div class="ready-p-label">${isP ? 'P1' : 'P2'}</div>
+      <div class="ready-avatar">${avatarHTML}</div>
+      <div class="ready-name">${isP ? 'PAULA' : 'LUCÍA'}</div>
+      <div class="ready-text">¡LISTA! 🎮</div>
+    `;
+    document.body.appendChild(flash);
+    setTimeout(() => { flash.remove(); resolve(); }, 1300);
+  });
 }
 
 function goHome() {
@@ -866,6 +1025,7 @@ function goHome() {
 }
 
 async function selectPlayer(name) {
+  await showPlayerReady(name);
   state.player = name;
   await startSession();
 }
@@ -1991,6 +2151,7 @@ function playIntro() {
     el.classList.add('outro');
     setTimeout(() => {
       el.remove();
+      animateHomeEntry();
       const wraps = document.querySelectorAll('#screen-select .player-wrap');
       wraps[0]?.classList.add('intro-left');
       wraps[1]?.classList.add('intro-right');
