@@ -911,6 +911,10 @@
       <div class="chart-title">Historial ruleta 🎰</div>
       <div id="prizes-list"></div>
     </div>
+    <div class="chart-card">
+      <div class="chart-title">Sesiones abandonadas ⚠️</div>
+      <div id="abandoned-list"></div>
+    </div>
   </div>
 </div>
 
@@ -977,7 +981,7 @@ let state = {
 
 // ── DATA ────────────────────────────────────────────────────────────────────
 
-const DEFAULT_PLAYER = { money: 0, sessions: 0, total_correct: 0, total_wrong: 0, mistakes: {}, slow: {}, sessions_log: [], prizes_log: [], streak: 0, last_played: null, level: 'basic' };
+const DEFAULT_PLAYER = { money: 0, sessions: 0, total_correct: 0, total_wrong: 0, mistakes: {}, slow: {}, sessions_log: [], prizes_log: [], abandoned_log: [], streak: 0, last_played: null, level: 'basic' };
 
 const LEVEL_LABELS = {
   basic: { name: 'Básico',  desc: 'Sumas 1 dígito',    emoji: '➕' },
@@ -1001,6 +1005,9 @@ async function loadData() {
       if (!pd.prizes_log) pd.prizes_log = [];
       if (pd.prizes_log && !Array.isArray(pd.prizes_log))
         pd.prizes_log = Object.values(pd.prizes_log);
+      if (!pd.abandoned_log) pd.abandoned_log = [];
+      if (pd.abandoned_log && !Array.isArray(pd.abandoned_log))
+        pd.abandoned_log = Object.values(pd.abandoned_log);
       if (!pd.level) pd.level = 'basic';
     }
   } catch {
@@ -1192,11 +1199,25 @@ function showPlayerReady(name) {
 
 function goHome() {
   if (state.sessionSnapshot) {
-    const penalizedMoney = state.data[state.player].money; // ya tiene el descuento
+    const penalizedMoney = state.data[state.player].money;
+
+    // Registrar el abandono antes de restaurar el snapshot
+    const currentLog = state.data[state.player].abandoned_log || [];
+    const abandonEntry = {
+      date: new Date().toISOString().slice(0, 16).replace('T', ' '),
+      answered: state.currentQ,
+      correct: state.sessCorrect,
+      wrong: state.sessWrong,
+      level: state.sessionSnapshot.level || 'basic'
+    };
+    const updatedAbandonLog = [...currentLog, abandonEntry].slice(-50);
+
     state.data[state.player] = state.sessionSnapshot;
-    state.data[state.player].money = penalizedMoney; // mantener la penalización
+    state.data[state.player].money = penalizedMoney;
+    state.data[state.player].abandoned_log = updatedAbandonLog;
     state.sessionSnapshot = null;
     state.sessionPenalty = 0;
+    saveData();
     updateBadges();
   }
   show('screen-select');
@@ -1988,6 +2009,24 @@ function showStats(player, backTo = 'screen-select') {
       </div>`
     ).join('');
     if (prizes.length > 20) prizesList.innerHTML += `<div class="no-problems" style="font-size:0.8rem">+${prizes.length - 20} giros anteriores</div>`;
+  }
+
+  // Abandoned sessions list
+  const abandonedList = document.getElementById('abandoned-list');
+  const abandoned = (pd.abandoned_log || []).slice().reverse();
+  if (!abandoned.length) {
+    abandonedList.innerHTML = '<div class="no-problems">Sin sesiones abandonadas 🎉</div>';
+  } else {
+    const totalLost = (abandoned.length * 0.10).toFixed(2).replace('.', ',');
+    abandonedList.innerHTML = `<div style="font-size:0.85rem;color:var(--muted);margin-bottom:12px">${abandoned.length} abandonadas · penalización acumulada: <strong style="color:#EF4444">-${totalLost} €</strong></div>`;
+    abandonedList.innerHTML += abandoned.slice(0, 20).map(a =>
+      `<div class="problem-item">
+        <span style="font-size:0.85rem;color:var(--muted)">${a.date}</span>
+        <span style="font-size:0.85rem">${a.answered} preg · ${a.correct}✓ ${a.wrong}✗ · ${(LEVEL_LABELS[a.level]||LEVEL_LABELS.basic).emoji}</span>
+        <span class="problem-badge badge-wrong">-10c</span>
+      </div>`
+    ).join('');
+    if (abandoned.length > 20) abandonedList.innerHTML += `<div class="no-problems" style="font-size:0.8rem">+${abandoned.length - 20} anteriores</div>`;
   }
 }
 
