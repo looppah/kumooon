@@ -1309,7 +1309,14 @@ function checkAnswer() {
     card.addEventListener('animationend', () => card.classList.remove('bounce'), { once: true });
     if (pd.mistakes[q.key] > 0) pd.mistakes[q.key]--;
     if (pd.mistakes[q.key] === 0) delete pd.mistakes[q.key];
-    playSound('correct');
+
+    // Si es más rápida que la media de respuestas correctas de la sesión → coin Mario
+    const prevCorrect = state.sessionTimes.filter(t => t.correct).map(t => t.time);
+    const avg = prevCorrect.length >= 2
+      ? prevCorrect.reduce((s, v) => s + v, 0) / prevCorrect.length : null;
+    if (avg !== null && elapsed < avg) playCoinSound();
+    else playSound('correct');
+
     burstConfetti(16);
   } else {
     state.sessWrong++;
@@ -1650,6 +1657,26 @@ function getAudioCtx() {
     if (_audioCtx.state === 'suspended') _audioCtx.resume();
     return _audioCtx;
   } catch { return null; }
+}
+
+function playCoinSound() {
+  try {
+    const ctx = getAudioCtx(); if (!ctx) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const filt = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+    osc.connect(filt); filt.connect(g); g.connect(ctx.destination);
+    osc.type = 'square';
+    filt.type = 'lowpass'; filt.frequency.value = 4200;
+    // B5 (988 Hz) → E6 (1319 Hz): el clásico coin de Mario
+    osc.frequency.setValueAtTime(988, t);
+    osc.frequency.setValueAtTime(1319, t + 0.075);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.22, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+    osc.start(t); osc.stop(t + 0.28);
+  } catch(e) {}
 }
 
 function playSound(type) {
