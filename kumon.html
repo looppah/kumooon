@@ -368,6 +368,115 @@
   }
   .continue-btn:hover { transform: scale(1.04); box-shadow: 0 6px 28px rgba(34,197,94,0.6); }
 
+  /* PRIZE PICKER */
+  .picker-heading { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; }
+  .prize-picker-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(72px, 100px));
+    gap: 12px; justify-content: center; max-width: 500px; margin: 0 auto;
+  }
+  .prize-pick-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; padding: 16px 8px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+    cursor: pointer; color: var(--text); font-family: 'Nunito', sans-serif;
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  }
+  .prize-pick-btn:hover { transform: scale(1.06); border-color: var(--gold); box-shadow: 0 0 20px rgba(255,215,0,0.25); }
+  .prize-pick-btn:active { transform: scale(0.95); }
+  .ppb-icon { font-size: 2rem; line-height: 1; }
+  .ppb-label { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+
+  /* ENVELOPE */
+  .envelope-grid { display: flex; gap: 20px; justify-content: center; margin: 32px 0; perspective: 800px; flex-wrap: wrap; }
+  .envelope-card {
+    width: 100px; height: 140px; cursor: pointer; position: relative;
+    transform-style: preserve-3d; transition: transform 0.7s cubic-bezier(0.4,0,0.2,1);
+  }
+  .envelope-card.flipped { transform: rotateY(180deg); pointer-events: none; }
+  .env-front, .env-back {
+    position: absolute; inset: 0; border-radius: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  }
+  .env-front { background: linear-gradient(135deg, #F59E0B, #FFD700); font-size: 3.5rem; box-shadow: 0 4px 20px rgba(255,215,0,0.4); transition: filter 0.15s, transform 0.15s; }
+  .env-back { transform: rotateY(180deg); background: linear-gradient(135deg, #1A1A3A, #2D2D5E); border: 2px solid var(--gold); box-shadow: 0 4px 20px rgba(255,215,0,0.4); font-size: 1.1rem; gap: 8px; text-align: center; padding: 12px; }
+  .envelope-card:not(.flipped):hover .env-front { filter: brightness(1.15); transform: scale(1.06); }
+
+  /* BALLOON */
+  .balloon-wrap { display: flex; flex-direction: column; align-items: center; margin: 24px auto; cursor: pointer; user-select: none; -webkit-user-select: none; }
+  .balloon-body {
+    width: 150px; height: 180px; border-radius: 50% 50% 50% 50% / 55% 55% 45% 45%;
+    box-shadow: inset -18px -18px 36px rgba(0,0,0,0.25); position: relative;
+    animation: balloonFloat 2.5s ease-in-out infinite;
+  }
+  .balloon-body::after { content: ''; position: absolute; top: 20%; left: 22%; width: 28%; height: 24%; border-radius: 50%; background: rgba(255,255,255,0.35); transform: rotate(-30deg); pointer-events: none; }
+  .balloon-string { width: 2px; height: 60px; background: rgba(255,255,255,0.4); margin-top: 2px; }
+  @keyframes balloonFloat { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-12px) rotate(2deg); } }
+  @keyframes balloonPop { 0% { transform: scale(1); opacity: 1; } 40% { transform: scale(1.3); opacity: 0.5; } 100% { transform: scale(0.1); opacity: 0; } }
+  .balloon-body.popped { animation: balloonPop 0.35s ease-in forwards; }
+  .b-particle { position: fixed; width: 10px; height: 10px; border-radius: 50%; pointer-events: none; animation: particleFly 0.8s ease-out forwards; }
+  @keyframes particleFly { to { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0); } }
+
+  /* CHEST */
+  .chest-wrap { display: inline-flex; flex-direction: column; align-items: center; cursor: pointer; margin: 24px auto; perspective: 600px; }
+  .chest-lid {
+    width: 180px; height: 68px;
+    background: linear-gradient(135deg, #92400E, #78350F);
+    border-radius: 90px 90px 0 0 / 50px 50px 0 0;
+    border: 3px solid #F59E0B; border-bottom: none;
+    transform-origin: bottom center; transform-style: preserve-3d;
+    transition: transform 0.7s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: 0 -4px 20px rgba(245,158,11,0.4);
+    display: flex; align-items: center; justify-content: center; font-size: 2rem; position: relative; z-index: 2;
+  }
+  .chest-lid.open { transform: rotateX(-130deg); }
+  .chest-base {
+    width: 180px; height: 90px;
+    background: linear-gradient(180deg, #78350F, #92400E);
+    border: 3px solid #F59E0B; border-top: none; border-radius: 0 0 16px 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .chest-coins { font-size: 1.5rem; opacity: 0; transform: translateY(40px); transition: opacity 0.5s 0.3s, transform 0.5s 0.3s; }
+  .chest-coins.show { opacity: 1; transform: translateY(0); }
+
+  /* SLOTS */
+  .slots-machine {
+    display: inline-block; margin: 24px auto;
+    background: linear-gradient(135deg, #1A0A30, #2D1060);
+    border: 3px solid #F59E0B; border-radius: 20px; padding: 16px 24px;
+    box-shadow: 0 8px 40px rgba(245,158,11,0.3), inset 0 0 40px rgba(0,0,0,0.5);
+  }
+  .slots-window { display: flex; gap: 8px; background: #000; border-radius: 10px; padding: 8px; border: 2px solid rgba(245,158,11,0.4); }
+  .slot-col { width: 72px; height: 80px; overflow: hidden; border-radius: 6px; background: #0D0D1A; display: flex; align-items: center; justify-content: center; }
+  .slot-reel { font-size: 2.4rem; line-height: 1; }
+
+  /* SCRATCH */
+  .scratch-wrap { position: relative; display: inline-block; margin: 24px auto; border-radius: 16px; overflow: hidden; }
+  .scratch-prize-bg {
+    background: linear-gradient(135deg, #1A1A3A, #2D2D5E);
+    border: 2px solid var(--gold); border-radius: 16px;
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px;
+    box-sizing: border-box;
+  }
+  #scratch-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 16px; cursor: crosshair; touch-action: none; }
+
+  /* DICE */
+  .dice-wrap { display: flex; gap: 24px; justify-content: center; margin: 32px auto; cursor: pointer; }
+  .die {
+    width: 90px; height: 90px;
+    background: linear-gradient(135deg, #1E1E3F, #2D2D5E);
+    border: 3px solid var(--gold); border-radius: 18px;
+    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+    padding: 10px; gap: 2px;
+    box-shadow: 0 4px 24px rgba(255,215,0,0.3), inset 0 0 20px rgba(0,0,0,0.4);
+  }
+  .die-cell { display: flex; align-items: center; justify-content: center; }
+  .die-dot { width: 13px; height: 13px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 5px rgba(255,215,0,0.6); }
+  @keyframes dieShake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-18deg) scale(1.1); } 75% { transform: rotate(16deg) scale(1.08); } }
+  .die.rolling { animation: dieShake 0.3s ease-in-out infinite; }
+
   /* PROFILE */
   .profile-card {
     background: var(--card);
@@ -843,6 +952,38 @@
   </div>
 </div>
 
+<!-- SCREEN: PRIZE PICKER -->
+<div class="screen" id="screen-prize-picker">
+  <div class="wheel-wrap">
+    <div class="wheel-title">🎉 ¡Sesión completada!</div>
+    <div class="wheel-subtitle" id="picker-session-summary"></div>
+    <div class="picker-heading">¿Cómo quieres ganar tu premio hoy?</div>
+    <div class="prize-picker-grid">
+      <button class="prize-pick-btn" onclick="startPrizeMechanic('wheel')">
+        <span class="ppb-icon">🎰</span><span class="ppb-label">Ruleta</span>
+      </button>
+      <button class="prize-pick-btn" onclick="startPrizeMechanic('scratch')">
+        <span class="ppb-icon">🎟️</span><span class="ppb-label">Rasca</span>
+      </button>
+      <button class="prize-pick-btn" onclick="startPrizeMechanic('envelope')">
+        <span class="ppb-icon">💌</span><span class="ppb-label">Sobres</span>
+      </button>
+      <button class="prize-pick-btn" onclick="startPrizeMechanic('slots')">
+        <span class="ppb-icon">🕹️</span><span class="ppb-label">Tragaperras</span>
+      </button>
+      <button class="prize-pick-btn" onclick="startPrizeMechanic('balloon')">
+        <span class="ppb-icon">🎈</span><span class="ppb-label">Globo</span>
+      </button>
+      <button class="prize-pick-btn" onclick="startPrizeMechanic('chest')">
+        <span class="ppb-icon">🗝️</span><span class="ppb-label">Cofre</span>
+      </button>
+      <button class="prize-pick-btn" onclick="startPrizeMechanic('dice')">
+        <span class="ppb-icon">🎲</span><span class="ppb-label">Dados</span>
+      </button>
+    </div>
+  </div>
+</div>
+
 <!-- SCREEN: WHEEL -->
 <div class="screen" id="screen-wheel">
   <div class="wheel-wrap">
@@ -858,6 +999,86 @@
       <div style="font-size:1.1rem; margin-bottom:8px">¡Has ganado!</div>
       <div class="prize-amount" id="prize-amount"></div>
       <div class="prize-msg" id="prize-msg"></div>
+      <button class="continue-btn" onclick="showProfile()">Ver mi hucha →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: MINIGAME -->
+<div class="screen" id="screen-minigame">
+  <div class="wheel-wrap mg-wrap">
+
+    <!-- ENVELOPE -->
+    <div id="mg-envelope" style="display:none">
+      <div class="wheel-title">💌 Sobres misteriosos</div>
+      <div class="wheel-subtitle">Elige un sobre para abrir...</div>
+      <div class="envelope-grid" id="envelope-grid"></div>
+    </div>
+
+    <!-- BALLOON -->
+    <div id="mg-balloon" style="display:none">
+      <div class="wheel-title">🎈 ¡Revienta el globo!</div>
+      <div class="wheel-subtitle">Toca el globo para ver tu premio</div>
+      <div class="balloon-wrap" id="balloon-wrap">
+        <div class="balloon-body" id="balloon-body"></div>
+        <div class="balloon-string"></div>
+      </div>
+    </div>
+
+    <!-- CHEST -->
+    <div id="mg-chest" style="display:none">
+      <div class="wheel-title">🗝️ Cofre del tesoro</div>
+      <div class="wheel-subtitle">Toca para abrirlo</div>
+      <div class="chest-wrap" id="chest-wrap">
+        <div class="chest-lid" id="chest-lid">🔒</div>
+        <div class="chest-base">
+          <div class="chest-coins" id="chest-coins"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLOTS -->
+    <div id="mg-slots" style="display:none">
+      <div class="wheel-title">🕹️ Tragaperras</div>
+      <div class="wheel-subtitle" id="slots-subtitle">Pulsa para girar</div>
+      <div class="slots-machine">
+        <div class="slots-window">
+          <div class="slot-col"><div class="slot-reel" id="slot-reel-0">🎰</div></div>
+          <div class="slot-col"><div class="slot-reel" id="slot-reel-1">🎰</div></div>
+          <div class="slot-col"><div class="slot-reel" id="slot-reel-2">🎰</div></div>
+        </div>
+      </div>
+      <br>
+      <button class="spin-btn" id="slots-btn" onclick="spinSlots()">¡Tirar! 🕹️</button>
+    </div>
+
+    <!-- SCRATCH -->
+    <div id="mg-scratch" style="display:none">
+      <div class="wheel-title">🎟️ Rasca y gana</div>
+      <div class="wheel-subtitle">Rasca con el dedo para descubrir tu premio</div>
+      <div class="scratch-wrap" id="scratch-wrap">
+        <div class="scratch-prize-bg" id="scratch-prize-bg">
+          <div id="scratch-prize-text"></div>
+        </div>
+        <canvas id="scratch-canvas"></canvas>
+      </div>
+    </div>
+
+    <!-- DICE -->
+    <div id="mg-dice" style="display:none">
+      <div class="wheel-title">🎲 Lanza los dados</div>
+      <div class="wheel-subtitle" id="dice-subtitle">Toca para lanzar</div>
+      <div class="dice-wrap" id="dice-wrap">
+        <div class="die" id="die-0"></div>
+        <div class="die" id="die-1"></div>
+      </div>
+    </div>
+
+    <!-- SHARED PRIZE REVEAL -->
+    <div class="prize-reveal" id="mg-prize-reveal">
+      <div style="font-size:1.1rem; margin-bottom:8px">¡Has ganado!</div>
+      <div class="prize-amount" id="mg-prize-amount"></div>
+      <div class="prize-msg" id="mg-prize-msg"></div>
       <button class="continue-btn" onclick="showProfile()">Ver mi hucha →</button>
     </div>
   </div>
@@ -1462,17 +1683,281 @@ function endSession() {
   const perfMsg = deficit >= 20 ? ' 😬 Sesión floja — premios reducidos'
                 : deficit >= 10 ? ' 😐 Puede mejorar — premios algo reducidos'
                 : ' 🌟 ¡Buena sesión!';
-  goToWheel(`${state.sessCorrect} aciertos y ${state.sessWrong} errores —${perfMsg}`);
+  goToPrizePicker(`${state.sessCorrect} aciertos y ${state.sessWrong} errores —${perfMsg}`);
 }
 
-function goToWheel(summary) {
-  document.getElementById('wheel-session-summary').textContent = summary;
-  resizeWheelCanvas();
-  drawWheel(state.wheelAngle);
-  document.getElementById('prize-reveal').classList.remove('show');
-  document.getElementById('spin-btn').disabled = false;
-  document.getElementById('spin-btn').textContent = '¡Girar la ruleta! 🎰';
-  show('screen-wheel');
+function goToPrizePicker(summary) {
+  document.getElementById('picker-session-summary').textContent = summary;
+  state.currentPrize = pickPrize(state.sessionPrizes);
+  show('screen-prize-picker');
+}
+
+function startPrizeMechanic(type) {
+  getAudioCtx();
+  if (type === 'wheel') {
+    document.getElementById('wheel-session-summary').textContent = '';
+    resizeWheelCanvas();
+    drawWheel(state.wheelAngle);
+    document.getElementById('prize-reveal').classList.remove('show');
+    document.getElementById('spin-btn').disabled = false;
+    document.getElementById('spin-btn').textContent = '¡Girar la ruleta! 🎰';
+    show('screen-wheel');
+    return;
+  }
+  ['mg-envelope','mg-balloon','mg-chest','mg-slots','mg-scratch','mg-dice'].forEach(id => {
+    document.getElementById(id).style.display = 'none';
+  });
+  document.getElementById('mg-prize-reveal').classList.remove('show');
+  document.getElementById('mg-' + type).style.display = 'block';
+  show('screen-minigame');
+  if (type === 'envelope') initEnvelope();
+  else if (type === 'balloon') initBalloon();
+  else if (type === 'chest') initChest();
+  else if (type === 'slots') initSlots();
+  else if (type === 'scratch') initScratch();
+  else if (type === 'dice') initDice();
+}
+
+function onMgPrizeDone(prize) {
+  const pd = state.data[state.player];
+  pd.money = +(pd.money + prize.value).toFixed(2);
+  if (!pd.prizes_log) pd.prizes_log = [];
+  pd.prizes_log.push({ date: new Date().toISOString().slice(0,16).replace('T',' '), label: prize.label, value: prize.value });
+  if (pd.prizes_log.length > 100) pd.prizes_log = pd.prizes_log.slice(-100);
+  saveData();
+  updateBadges();
+  document.getElementById('mg-prize-amount').textContent = prize.text;
+  document.getElementById('mg-prize-msg').textContent = `Tu hucha total: ${formatMoney(pd.money)}`;
+  document.getElementById('mg-prize-reveal').classList.add('show');
+  playCashSound(prize.value);
+  rainMoney(prize.value);
+  launchConfetti();
+}
+
+// ── ENVELOPE ────────────────────────────────────────────────────────────────
+let _envOpened = false;
+function initEnvelope() {
+  _envOpened = false;
+  const grid = document.getElementById('envelope-grid');
+  grid.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const card = document.createElement('div');
+    card.className = 'envelope-card';
+    card.id = 'env-card-' + i;
+    card.innerHTML = '<div class="env-front">💌</div><div class="env-back"></div>';
+    card.onclick = () => openEnvelope(i);
+    grid.appendChild(card);
+  }
+}
+function openEnvelope(idx) {
+  if (_envOpened) return;
+  _envOpened = true;
+  const prize = state.currentPrize;
+  const card = document.getElementById('env-card-' + idx);
+  const emoji = prize.text.split(' ')[0];
+  card.querySelector('.env-back').innerHTML = `<div style="font-size:2rem">${emoji}</div><div style="color:var(--gold);font-size:1.3rem;font-weight:900">${prize.label}</div>`;
+  card.classList.add('flipped');
+  for (let i = 0; i < 3; i++) {
+    if (i !== idx) {
+      const c = document.getElementById('env-card-' + i);
+      c.style.opacity = '0.3'; c.style.pointerEvents = 'none';
+    }
+  }
+  setTimeout(() => onMgPrizeDone(prize), 1400);
+}
+
+// ── BALLOON ─────────────────────────────────────────────────────────────────
+let _balloonPopped = false;
+function initBalloon() {
+  _balloonPopped = false;
+  const body = document.getElementById('balloon-body');
+  body.classList.remove('popped');
+  body.style.opacity = '1'; body.style.transform = '';
+  const colors = [
+    ['#FF6B9D','#FF2D78','#A8004B'],['#8B5CF6','#6D28D9','#4C1D95'],
+    ['#F59E0B','#D97706','#92400E'],['#06B6D4','#0891B2','#0E7490'],
+    ['#22C55E','#16A34A','#14532D'],
+  ];
+  const [c1,c2,c3] = colors[Math.floor(Math.random() * colors.length)];
+  body.style.background = `radial-gradient(circle at 35% 30%, ${c1}, ${c2} 55%, ${c3})`;
+  body.style.boxShadow = `inset -18px -18px 36px rgba(0,0,0,0.25), 0 8px 40px ${c2}80`;
+  document.getElementById('balloon-wrap').onclick = popBalloon;
+}
+function popBalloon() {
+  if (_balloonPopped) return;
+  _balloonPopped = true;
+  document.getElementById('balloon-wrap').onclick = null;
+  const body = document.getElementById('balloon-body');
+  const rect = body.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+  const pColors = ['#FFD700','#FF6B9D','#8B5CF6','#22C55E','#F59E0B','#06B6D4','#EF4444'];
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement('div');
+    p.className = 'b-particle';
+    const angle = (i / 22) * Math.PI * 2;
+    const dist = 70 + Math.random() * 110;
+    p.style.cssText = `left:${cx}px;top:${cy}px;background:${pColors[i%pColors.length]};--tx:${(Math.cos(angle)*dist).toFixed(0)}px;--ty:${(Math.sin(angle)*dist).toFixed(0)}px`;
+    document.body.appendChild(p);
+    p.addEventListener('animationend', () => p.remove());
+  }
+  body.classList.add('popped');
+  body.addEventListener('animationend', () => setTimeout(() => onMgPrizeDone(state.currentPrize), 200), { once: true });
+}
+
+// ── CHEST ────────────────────────────────────────────────────────────────────
+let _chestOpened = false;
+function initChest() {
+  _chestOpened = false;
+  const lid = document.getElementById('chest-lid');
+  const coins = document.getElementById('chest-coins');
+  lid.classList.remove('open'); lid.textContent = '🔒';
+  coins.classList.remove('show'); coins.textContent = '';
+  document.getElementById('chest-wrap').onclick = openChest;
+}
+function openChest() {
+  if (_chestOpened) return;
+  _chestOpened = true;
+  document.getElementById('chest-wrap').onclick = null;
+  const lid = document.getElementById('chest-lid');
+  lid.textContent = '🔓'; lid.classList.add('open');
+  setTimeout(() => {
+    const prize = state.currentPrize;
+    const emoji = prize.text.split(' ')[0];
+    const coins = document.getElementById('chest-coins');
+    coins.textContent = `${emoji} ${prize.label} ${emoji}`;
+    coins.classList.add('show');
+    setTimeout(() => onMgPrizeDone(prize), 700);
+  }, 700);
+}
+
+// ── SLOTS ────────────────────────────────────────────────────────────────────
+const SLOT_SYMBOLS = ['🍒','🍋','🍊','⭐','💎','🏆','👑'];
+const SLOT_COMBOS = { '10c':['🍒','🍒','🍋'],'20c':['🍋','🍋','🍊'],'50c':['⭐','⭐','⭐'],'1 €':['💎','💎','💎'],'5 €':['🏆','🏆','🏆'],'10 €':['👑','👑','👑'] };
+let _slotsSpun = false;
+function initSlots() {
+  _slotsSpun = false;
+  document.getElementById('slots-btn').disabled = false;
+  document.getElementById('slots-subtitle').textContent = 'Pulsa para girar';
+  ['slot-reel-0','slot-reel-1','slot-reel-2'].forEach(id => { document.getElementById(id).textContent = '🎰'; });
+}
+function spinSlots() {
+  if (_slotsSpun) return;
+  _slotsSpun = true;
+  const prize = state.currentPrize;
+  const combo = SLOT_COMBOS[prize.label] || ['⭐','⭐','⭐'];
+  document.getElementById('slots-btn').disabled = true;
+  document.getElementById('slots-subtitle').textContent = '¡Girando!';
+  animateReel('slot-reel-0', combo[0], 1500, () =>
+    animateReel('slot-reel-1', combo[1], 1500, () =>
+      animateReel('slot-reel-2', combo[2], 1500, () =>
+        setTimeout(() => onMgPrizeDone(prize), 600))));
+}
+function animateReel(id, target, duration, done) {
+  const el = document.getElementById(id);
+  let frame = 0, total = Math.round(duration / 80);
+  const iv = setInterval(() => {
+    el.textContent = SLOT_SYMBOLS[frame % SLOT_SYMBOLS.length];
+    frame++;
+    if (frame >= total) { clearInterval(iv); el.textContent = target; if (done) done(); }
+  }, 80);
+}
+
+// ── SCRATCH ──────────────────────────────────────────────────────────────────
+let _scratchActive = false, _scratchDone = false, _scratchCount = 0;
+function initScratch() {
+  _scratchDone = false; _scratchActive = false; _scratchCount = 0;
+  const prize = state.currentPrize;
+  const emoji = prize.text.split(' ')[0];
+  document.getElementById('scratch-prize-text').innerHTML =
+    `<div style="font-size:2.5rem">${emoji}</div><div style="color:var(--gold);font-size:1.6rem;font-weight:900">${prize.label}</div>`;
+  const W = Math.min(window.innerWidth - 80, 300), H = Math.round(W * 0.55);
+  const bg = document.getElementById('scratch-prize-bg');
+  bg.style.width = W + 'px'; bg.style.height = H + 'px';
+  const canvas = document.getElementById('scratch-canvas');
+  canvas.width = W; canvas.height = H;
+  canvas.style.opacity = '1'; canvas.style.transition = '';
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const grad = ctx.createLinearGradient(0, 0, W, 0);
+  grad.addColorStop(0, '#6B6B6B'); grad.addColorStop(0.4, '#B0B0B0');
+  grad.addColorStop(0.6, '#C8C8C8'); grad.addColorStop(1, '#6B6B6B');
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#444'; ctx.font = `bold ${Math.round(W * 0.067)}px Nunito, sans-serif`;
+  ctx.textAlign = 'center'; ctx.fillText('✦ RASCA AQUÍ ✦', W / 2, H / 2 + 7);
+  canvas.onmousedown = (e) => { _scratchActive = true; doScratch(e, canvas); };
+  canvas.onmousemove = (e) => { if (_scratchActive) doScratch(e, canvas); };
+  canvas.onmouseup = () => { _scratchActive = false; };
+  canvas.ontouchstart = (e) => { e.preventDefault(); doScratch(e.touches[0], canvas); };
+  canvas.ontouchmove  = (e) => { e.preventDefault(); doScratch(e.touches[0], canvas); };
+}
+function doScratch(e, canvas) {
+  if (_scratchDone) return;
+  const rect = canvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+  const y = (e.clientY - rect.top)  * (canvas.height / rect.height);
+  const ctx = canvas.getContext('2d');
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.beginPath(); ctx.arc(x, y, 28, 0, Math.PI * 2); ctx.fill();
+  _scratchCount++;
+  if (_scratchCount % 5 === 0) checkScratchComplete(canvas);
+}
+function checkScratchComplete(canvas) {
+  const ctx = canvas.getContext('2d');
+  const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  let transparent = 0;
+  for (let i = 3; i < data.length; i += 4) if (data[i] < 128) transparent++;
+  if (transparent / (data.length / 4) > 0.55) {
+    _scratchDone = true;
+    canvas.style.transition = 'opacity 0.5s'; canvas.style.opacity = '0';
+    setTimeout(() => onMgPrizeDone(state.currentPrize), 600);
+  }
+}
+
+// ── DICE ─────────────────────────────────────────────────────────────────────
+const DICE_DOTS = { 1:[[1,1]], 2:[[0,0],[2,2]], 3:[[0,0],[1,1],[2,2]], 4:[[0,0],[2,0],[0,2],[2,2]], 5:[[0,0],[2,0],[1,1],[0,2],[2,2]], 6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]] };
+const PRIZE_DICE = { '10c':[1,2],'20c':[2,3],'50c':[3,4],'1 €':[5,4],'5 €':[5,5],'10 €':[6,6] };
+let _diceRolled = false;
+function renderDie(elId, face) {
+  const el = document.getElementById(elId);
+  el.innerHTML = '';
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+    const cell = document.createElement('div');
+    cell.className = 'die-cell';
+    if (DICE_DOTS[face].some(([dc,dr]) => dc === c && dr === r)) {
+      const dot = document.createElement('div'); dot.className = 'die-dot';
+      cell.appendChild(dot);
+    }
+    el.appendChild(cell);
+  }
+}
+function initDice() {
+  _diceRolled = false;
+  renderDie('die-0', 6); renderDie('die-1', 6);
+  document.getElementById('dice-subtitle').textContent = 'Toca para lanzar';
+  document.getElementById('dice-wrap').onclick = rollDice;
+}
+function rollDice() {
+  if (_diceRolled) return;
+  _diceRolled = true;
+  document.getElementById('dice-wrap').onclick = null;
+  document.getElementById('dice-subtitle').textContent = '¡Lanzando!';
+  const prize = state.currentPrize;
+  const combo = PRIZE_DICE[prize.label] || [3, 4];
+  document.getElementById('die-0').classList.add('rolling');
+  document.getElementById('die-1').classList.add('rolling');
+  let frame = 0, total = 20;
+  const iv = setInterval(() => {
+    renderDie('die-0', (frame % 6) + 1);
+    renderDie('die-1', ((frame + 2) % 6) + 1);
+    frame++;
+    if (frame >= total) {
+      clearInterval(iv);
+      document.getElementById('die-0').classList.remove('rolling');
+      document.getElementById('die-1').classList.remove('rolling');
+      renderDie('die-0', combo[0]); renderDie('die-1', combo[1]);
+      document.getElementById('dice-subtitle').textContent = `${combo[0]} + ${combo[1]} = ¡Premio!`;
+      setTimeout(() => onMgPrizeDone(prize), 800);
+    }
+  }, 90);
 }
 
 // ── WHEEL ────────────────────────────────────────────────────────────────────
