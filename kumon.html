@@ -419,27 +419,31 @@
   @keyframes particleFly { to { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0); } }
 
   /* CHEST */
-  .chest-wrap { display: inline-flex; flex-direction: column; align-items: center; cursor: pointer; margin: 24px auto; perspective: 600px; }
-  .chest-lid {
-    width: 180px; height: 68px;
-    background: linear-gradient(135deg, #92400E, #78350F);
-    border-radius: 90px 90px 0 0 / 50px 50px 0 0;
-    border: 3px solid #F59E0B; border-bottom: none;
-    transform-origin: bottom center; transform-style: preserve-3d;
-    transition: transform 0.7s cubic-bezier(0.4,0,0.2,1);
-    box-shadow: 0 -4px 20px rgba(245,158,11,0.4);
-    display: flex; align-items: center; justify-content: center; font-size: 2rem; position: relative; z-index: 2;
+  .chest-scene {
+    position: relative; width: min(260px, 88vw); margin: 20px auto;
+    cursor: pointer; user-select: none; -webkit-user-select: none;
+    perspective: 500px;
+    filter: drop-shadow(0 12px 32px rgba(0,0,0,0.7));
   }
-  .chest-lid.open { transform: rotateX(-130deg); }
-  .chest-base {
-    width: 180px; height: 90px;
-    background: linear-gradient(180deg, #78350F, #92400E);
-    border: 3px solid #F59E0B; border-top: none; border-radius: 0 0 16px 16px;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.6);
-    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  .chest-lid-wrap {
+    transform-origin: 50% 100%;
+    transition: transform 0.85s cubic-bezier(0.3,0,0.2,1);
+    position: relative; z-index: 3;
   }
-  .chest-coins { font-size: 1.5rem; opacity: 0; transform: translateY(40px); transition: opacity 0.5s 0.3s, transform 0.5s 0.3s; }
-  .chest-coins.show { opacity: 1; transform: translateY(0); }
+  .chest-lid-wrap.open { transform: rotateX(130deg); }
+  .chest-body-wrap { position: relative; z-index: 2; margin-top: -3px; }
+  .chest-gold-beam {
+    position: absolute; left: 15%; right: 15%; bottom: 50%;
+    height: 0; opacity: 0; pointer-events: none; z-index: 1;
+    background: linear-gradient(to top, rgba(255,215,0,0.95), rgba(255,160,0,0.4), transparent);
+    clip-path: polygon(10% 100%, 90% 100%, 100% 0%, 0% 0%);
+    transition: height 0.65s 0.3s ease-out, opacity 0.4s 0.3s;
+  }
+  .chest-gold-beam.show { height: 200px; opacity: 1; }
+  @keyframes chestCoinFly {
+    0% { opacity: 1; transform: translate(0,0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--cx), var(--cy)) rotate(var(--cr)) scale(0.4); }
+  }
 
   /* SLOTS */
   .slots-machine {
@@ -1028,12 +1032,53 @@
     <!-- CHEST -->
     <div id="mg-chest" style="display:none">
       <div class="wheel-title">🗝️ Cofre del tesoro</div>
-      <div class="wheel-subtitle">Toca para abrirlo</div>
-      <div class="chest-wrap" id="chest-wrap">
-        <div class="chest-lid" id="chest-lid">🔒</div>
-        <div class="chest-base">
-          <div class="chest-coins" id="chest-coins"></div>
+      <div class="wheel-subtitle" id="chest-subtitle">Toca para abrirlo</div>
+      <div class="chest-scene" id="chest-scene">
+        <div class="chest-lid-wrap" id="chest-lid-wrap">
+          <svg viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" width="100%">
+            <defs>
+              <linearGradient id="cw-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D4845A"/><stop offset="100%" stop-color="#9A4420"/></linearGradient>
+              <linearGradient id="cw-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFE566"/><stop offset="50%" stop-color="#FFD700"/><stop offset="100%" stop-color="#A87800"/></linearGradient>
+              <filter id="cw-glow"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <path d="M6,76 C6,24 214,24 214,76 Z" fill="url(#cw-wood)"/>
+            <path d="M18,70 C40,46 180,46 202,70" stroke="#7A3312" stroke-width="1.5" fill="none" opacity="0.4"/>
+            <path d="M34,56 C62,38 158,38 186,56" stroke="#7A3312" stroke-width="1.5" fill="none" opacity="0.3"/>
+            <rect x="6" y="68" width="208" height="12" rx="4" fill="url(#cw-gold)" filter="url(#cw-glow)"/>
+            <path d="M6,76 C6,24 214,24 214,76" fill="none" stroke="url(#cw-gold)" stroke-width="9" filter="url(#cw-glow)"/>
+            <rect x="99" y="24" width="22" height="56" fill="url(#cw-gold)" filter="url(#cw-glow)"/>
+            <rect x="14" y="66" width="22" height="13" rx="4" fill="url(#cw-gold)" filter="url(#cw-glow)"/>
+            <circle cx="25" cy="72" r="3.5" fill="#8B6914"/>
+            <rect x="184" y="66" width="22" height="13" rx="4" fill="url(#cw-gold)" filter="url(#cw-glow)"/>
+            <circle cx="195" cy="72" r="3.5" fill="#8B6914"/>
+          </svg>
         </div>
+        <div class="chest-body-wrap">
+          <svg viewBox="0 0 220 95" xmlns="http://www.w3.org/2000/svg" width="100%">
+            <defs>
+              <linearGradient id="cb-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C2703A"/><stop offset="100%" stop-color="#7A3312"/></linearGradient>
+              <linearGradient id="cb-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFE566"/><stop offset="50%" stop-color="#FFD700"/><stop offset="100%" stop-color="#A87800"/></linearGradient>
+              <linearGradient id="cb-inner" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF9A00"/><stop offset="100%" stop-color="#5A2000"/></linearGradient>
+              <filter id="cb-glow"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <rect x="6" y="6" width="208" height="88" rx="8" fill="url(#cb-wood)"/>
+            <rect x="6" y="34" width="208" height="2" fill="#5D2008" opacity="0.5"/>
+            <rect x="6" y="62" width="208" height="2" fill="#5D2008" opacity="0.5"/>
+            <rect x="6" y="6" width="208" height="13" rx="5" fill="url(#cb-gold)" filter="url(#cb-glow)"/>
+            <rect x="6" y="82" width="208" height="13" rx="5" fill="url(#cb-gold)" filter="url(#cb-glow)"/>
+            <rect x="99" y="6" width="22" height="89" fill="url(#cb-gold)" filter="url(#cb-glow)"/>
+            <circle cx="110" cy="48" r="13" fill="#5A3A00" stroke="#FFD700" stroke-width="2.5"/>
+            <circle cx="110" cy="43" r="5.5" fill="#120800"/>
+            <rect x="107" y="45" width="6" height="8" rx="1" fill="#120800"/>
+            <rect x="14" y="4" width="22" height="13" rx="4" fill="url(#cb-gold)" filter="url(#cb-glow)"/>
+            <circle cx="25" cy="10" r="3.5" fill="#8B6914"/>
+            <rect x="184" y="4" width="22" height="13" rx="4" fill="url(#cb-gold)" filter="url(#cb-glow)"/>
+            <circle cx="195" cy="10" r="3.5" fill="#8B6914"/>
+            <circle cx="18" cy="88" r="4" fill="url(#cb-gold)"/>
+            <circle cx="202" cy="88" r="4" fill="url(#cb-gold)"/>
+          </svg>
+        </div>
+        <div class="chest-gold-beam" id="chest-gold-beam"></div>
       </div>
     </div>
 
@@ -1808,26 +1853,38 @@ function popBalloon() {
 let _chestOpened = false;
 function initChest() {
   _chestOpened = false;
-  const lid = document.getElementById('chest-lid');
-  const coins = document.getElementById('chest-coins');
-  lid.classList.remove('open'); lid.textContent = '🔒';
-  coins.classList.remove('show'); coins.textContent = '';
-  document.getElementById('chest-wrap').onclick = openChest;
+  document.getElementById('chest-lid-wrap').classList.remove('open');
+  document.getElementById('chest-gold-beam').classList.remove('show');
+  document.getElementById('chest-subtitle').textContent = 'Toca para abrirlo';
+  document.getElementById('chest-scene').onclick = openChest;
 }
 function openChest() {
   if (_chestOpened) return;
   _chestOpened = true;
-  document.getElementById('chest-wrap').onclick = null;
-  const lid = document.getElementById('chest-lid');
-  lid.textContent = '🔓'; lid.classList.add('open');
+  document.getElementById('chest-scene').onclick = null;
+  document.getElementById('chest-subtitle').textContent = '¡Abierto!';
+  document.getElementById('chest-lid-wrap').classList.add('open');
   setTimeout(() => {
-    const prize = state.currentPrize;
-    const emoji = prize.text.split(' ')[0];
-    const coins = document.getElementById('chest-coins');
-    coins.textContent = `${emoji} ${prize.label} ${emoji}`;
-    coins.classList.add('show');
-    setTimeout(() => onMgPrizeDone(prize), 700);
-  }, 700);
+    document.getElementById('chest-gold-beam').classList.add('show');
+    const scene = document.getElementById('chest-scene');
+    const rect = scene.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2, cy = rect.top + rect.height * 0.5;
+    const items = ['🪙','💎','⭐','🪙','🌟','💎','🪙','⭐','🪙','💫'];
+    items.forEach((em, i) => {
+      const p = document.createElement('div');
+      const angle = ((i / items.length) * Math.PI * 2) - Math.PI / 2 + (Math.random() - 0.5) * 0.6;
+      const dist = 55 + Math.random() * 90;
+      p.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;font-size:1.6rem;pointer-events:none;z-index:999`;
+      p.style.setProperty('--cx', (Math.cos(angle) * dist).toFixed(0) + 'px');
+      p.style.setProperty('--cy', (Math.sin(angle) * dist - 50).toFixed(0) + 'px');
+      p.style.setProperty('--cr', (Math.random() * 720 - 360).toFixed(0) + 'deg');
+      p.style.animation = `chestCoinFly ${0.9 + Math.random() * 0.5}s ease-out ${i * 0.07}s forwards`;
+      p.textContent = em;
+      document.body.appendChild(p);
+      p.addEventListener('animationend', () => p.remove());
+    });
+  }, 350);
+  setTimeout(() => onMgPrizeDone(state.currentPrize), 1800);
 }
 
 // ── SLOTS ────────────────────────────────────────────────────────────────────
