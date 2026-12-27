@@ -679,7 +679,7 @@
     .play-again-btn { padding: 22px; font-size: 1.4rem; }
 
     /* Stats */
-    .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    .kpi-grid { grid-template-columns: repeat(5, 1fr); }
     .kpi-val { font-size: 2.4rem; }
     .kpi-lbl { font-size: 0.8rem; }
     .chart-card { padding: 28px; }
@@ -1171,6 +1171,10 @@
       <div class="kpi-card">
         <div class="kpi-val" id="st-sessions">—</div>
         <div class="kpi-lbl">sesiones</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val" id="st-avgacc">—</div>
+        <div class="kpi-lbl">precisión media</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-val" id="st-best">—</div>
@@ -2527,10 +2531,14 @@ function showStats(player, backTo = 'screen-select') {
 
   // KPIs (based on filtered log)
   const best = log.length ? Math.max(...log.map(s => s.accuracy)) + '%' : '—';
+  const avgAcc = log.length
+    ? Math.round(log.reduce((s, e) => s + e.accuracy, 0) / log.length) + '%'
+    : '—';
   const avgT = log.length
     ? (log.reduce((s, e) => s + e.avg_time, 0) / log.length).toFixed(1) + 's'
     : '—';
   document.getElementById('st-sessions').textContent = log.length || 0;
+  document.getElementById('st-avgacc').textContent = avgAcc;
   document.getElementById('st-best').textContent = best;
   document.getElementById('st-streak').textContent = (pd.streak || 0) + (pd.streak >= 3 ? ' 🔥' : '');
   document.getElementById('st-avgtime').textContent = avgT;
