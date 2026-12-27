@@ -1331,11 +1331,12 @@ function checkAnswer() {
     if (pd.mistakes[q.key] > 0) pd.mistakes[q.key]--;
     if (pd.mistakes[q.key] === 0) delete pd.mistakes[q.key];
 
-    // Si es más rápida que la media de respuestas correctas de la sesión → coin Mario
-    const prevCorrect = state.sessionTimes.filter(t => t.correct).map(t => t.time);
-    const avg = prevCorrect.length >= 2
-      ? prevCorrect.reduce((s, v) => s + v, 0) / prevCorrect.length : null;
-    if (avg !== null && elapsed < avg) playCoinSound();
+    // Si es más rápida que la media histórica de ese nivel → coin Mario
+    const level = pd.level || 'basic';
+    const levelSessions = (pd.sessions_log || []).filter(s => (s.level || 'basic') === level);
+    const levelAvg = levelSessions.length >= 2
+      ? levelSessions.reduce((s, e) => s + e.avg_time, 0) / levelSessions.length : null;
+    if (levelAvg !== null && elapsed < levelAvg) playCoinSound();
     else playSound('correct');
 
     burstConfetti(16);
