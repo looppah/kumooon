@@ -223,6 +223,37 @@
     0%,100% { transform: scale(1); }
     50% { transform: scale(1.05); }
   }
+
+  /* ── BOOST effect ── */
+  @keyframes boostCardFlash {
+    0%   { box-shadow: var(--shadow); }
+    20%  { box-shadow: var(--shadow), 0 0 0 4px rgba(255,215,0,0.95), 0 0 50px rgba(255,215,0,0.6); }
+    100% { box-shadow: var(--shadow); }
+  }
+  .question-card.boost-flash { animation: boostCardFlash 0.55s ease-out; }
+  @keyframes boostFloat {
+    0%   { transform: translateX(-50%) translateY(0)    scale(0.5); opacity: 0; filter: blur(4px); }
+    18%  { transform: translateX(-50%) translateY(-12px) scale(1.2); opacity: 1; filter: blur(0); }
+    65%  { transform: translateX(-50%) translateY(-55px) scale(1);   opacity: 1; }
+    100% { transform: translateX(-50%) translateY(-95px) scale(0.9); opacity: 0; }
+  }
+  .boost-label {
+    position: fixed; pointer-events: none; z-index: 600;
+    font-family: 'Bangers', cursive; font-size: 2rem; letter-spacing: 4px;
+    color: #FFD700; white-space: nowrap;
+    text-shadow: 0 0 10px #FFD700, 0 0 28px rgba(255,215,0,0.7), 0 2px 0 rgba(0,0,0,0.6);
+    animation: boostFloat 0.85s cubic-bezier(0.25,0.46,0.45,0.94) forwards;
+  }
+  @keyframes boostLine {
+    0%   { transform: scaleX(0); opacity: 0.9; }
+    100% { transform: scaleX(1); opacity: 0; }
+  }
+  .boost-line {
+    position: fixed; height: 3px; border-radius: 2px;
+    background: linear-gradient(to left, rgba(255,215,0,0.9), transparent);
+    pointer-events: none; z-index: 500; transform-origin: right center;
+    animation: boostLine 0.28s ease-out forwards;
+  }
   .question-num { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
   .question-text {
     font-family: 'Nunito', sans-serif;
@@ -1336,7 +1367,7 @@ function checkAnswer() {
     const levelSessions = (pd.sessions_log || []).filter(s => (s.level || 'basic') === level);
     const levelAvg = levelSessions.length >= 2
       ? levelSessions.reduce((s, e) => s + e.avg_time, 0) / levelSessions.length : null;
-    if (levelAvg !== null && elapsed < levelAvg) playCoinSound();
+    if (levelAvg !== null && elapsed < levelAvg) { playCoinSound(); showBoostEffect(); }
     else playSound('correct');
 
     burstConfetti(16);
@@ -1679,6 +1710,36 @@ function getAudioCtx() {
     if (_audioCtx.state === 'suspended') _audioCtx.resume();
     return _audioCtx;
   } catch { return null; }
+}
+
+function showBoostEffect() {
+  const card = document.getElementById('question-card');
+  const rect = card.getBoundingClientRect();
+
+  // Floating "⚡ BOOST" label
+  const label = document.createElement('div');
+  label.className = 'boost-label';
+  label.textContent = '⚡ BOOST';
+  label.style.left = (rect.left + rect.width / 2) + 'px';
+  label.style.top  = (rect.top  + rect.height * 0.38) + 'px';
+  document.body.appendChild(label);
+  label.addEventListener('animationend', () => label.remove());
+
+  // Speed lines shooting left from the card
+  for (let i = 0; i < 5; i++) {
+    const line = document.createElement('div');
+    line.className = 'boost-line';
+    line.style.width  = (28 + Math.random() * 52) + 'px';
+    line.style.top    = (rect.top + 12 + i * ((rect.height - 24) / 4)) + 'px';
+    line.style.right  = (window.innerWidth - rect.left + 6) + 'px';
+    line.style.animationDelay = (i * 0.035) + 's';
+    document.body.appendChild(line);
+    line.addEventListener('animationend', () => line.remove());
+  }
+
+  // Card gold glow
+  card.classList.add('boost-flash');
+  card.addEventListener('animationend', () => card.classList.remove('boost-flash'), { once: true });
 }
 
 function playCoinSound() {
