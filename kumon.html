@@ -870,6 +870,65 @@
   .player-wrap.intro-right { animation: cardRight 0.65s cubic-bezier(0.34,1.56,0.64,1) both; }
   @keyframes cardLeft  { from { transform: translateX(-130%); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes cardRight { from { transform: translateX( 130%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ── TEAM MODE ──────────────────────────────────────────────────────────── */
+.team-btn {
+  display: block; width: calc(100% - 48px); max-width: 300px;
+  margin: 20px auto 0; padding: 14px 20px;
+  background: rgba(255,255,255,0.05); border: 2px dashed rgba(255,255,255,0.2);
+  border-radius: 20px; color: var(--text); font-size: 1rem; font-weight: 700;
+  cursor: pointer; letter-spacing: 0.03em; transition: transform 0.15s, border-color 0.2s;
+}
+.team-btn:active { transform: scale(0.97); border-color: rgba(255,255,255,0.4); }
+.team-lobby-title { font-size: 1.8rem; font-weight: 900; margin-bottom: 6px; }
+.team-lobby-sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 28px; }
+.team-cards { display: flex; gap: 16px; justify-content: center; margin-bottom: 24px; }
+.team-card {
+  flex: 1; max-width: 140px; padding: 20px 12px; border-radius: 20px;
+  border: 2px solid rgba(255,255,255,0.1); text-align: center; cursor: pointer;
+  transition: transform 0.15s, border-color 0.2s, opacity 0.2s;
+}
+.team-card:active { transform: scale(0.95); }
+.team-card.paula { border-color: rgba(255,107,157,0.4); }
+.team-card.lucia { border-color: rgba(167,139,250,0.4); }
+.team-card.taken  { opacity: 0.35; pointer-events: none; }
+.team-card.mine.paula { border-color: #FF6B9D; border-width: 3px; background: rgba(255,107,157,0.1); }
+.team-card.mine.lucia { border-color: #A78BFA; border-width: 3px; background: rgba(167,139,250,0.1); }
+.team-card .tc-av { font-size: 2.4rem; margin-bottom: 8px; }
+.team-card .tc-nm { font-weight: 700; margin-bottom: 4px; }
+.team-card .tc-st { font-size: 0.78rem; color: var(--muted); }
+.team-msg { color: var(--muted); font-size: 0.95rem; margin-bottom: 8px; min-height: 20px; }
+.team-countdown { font-size: 5rem; font-weight: 900; min-height: 72px; line-height: 1; }
+.partner-widget {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px; padding: 7px 12px; margin-bottom: 10px; font-size: 0.82rem;
+}
+.partner-widget.hidden { display: none; }
+.pw-label { font-weight: 700; white-space: nowrap; }
+.pw-track { flex: 1; height: 5px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; }
+.pw-fill  { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+.pw-score { white-space: nowrap; color: var(--muted); }
+.tw-wrap  { text-align: center; padding: 20px; }
+.tw-title { font-size: 1.8rem; font-weight: 900; margin-bottom: 8px; }
+.tw-sub   { color: var(--muted); margin-bottom: 28px; }
+.tw-partner { background: rgba(255,255,255,0.05); border-radius: 16px; padding: 20px; margin-bottom: 24px; }
+.tw-pname { font-weight: 700; margin-bottom: 10px; }
+.tw-track { height: 10px; background: rgba(255,255,255,0.1); border-radius: 5px; overflow: hidden; margin-bottom: 6px; }
+.tw-fill  { height: 100%; border-radius: 5px; transition: width 0.6s; }
+.tw-count { font-size: 0.85rem; color: var(--muted); }
+.tcel-wrap  { text-align: center; padding: 20px; }
+.tcel-title { font-size: 2rem; font-weight: 900; margin-bottom: 6px; }
+.tcel-sub   { color: var(--muted); margin-bottom: 24px; }
+.tcel-cards { display: flex; gap: 16px; justify-content: center; margin-bottom: 20px; }
+.tcel-card  { flex: 1; max-width: 150px; background: rgba(255,255,255,0.05); border-radius: 16px; padding: 16px 12px; text-align: center; }
+.tcel-card-name { font-weight: 700; margin-bottom: 6px; }
+.tcel-card-acc  { font-size: 1.9rem; font-weight: 900; }
+.tcel-card-det  { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+.tcel-combined  { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); border-radius: 16px; padding: 14px; margin-bottom: 24px; }
+.tcel-comb-label { font-size: 0.85rem; color: var(--muted); margin-bottom: 2px; }
+.tcel-comb-val  { font-size: 2.2rem; font-weight: 900; color: #F59E0B; }
+.tcel-btn { background: linear-gradient(135deg, #FF6B9D, #A78BFA); border: none; border-radius: 16px; padding: 16px 32px; color: white; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -917,6 +976,72 @@
       <div class="streak-display" id="lucia-streak"></div>
     </div>
   </div>
+  <button class="team-btn" onclick="startTeamMode()">👯‍♀️ Jugar juntas</button>
+</div>
+
+<!-- SCREEN: TEAM LOBBY -->
+<div class="screen" id="screen-team-lobby">
+  <div class="wheel-wrap">
+    <div class="team-lobby-title">👯‍♀️ Jugar juntas</div>
+    <div class="team-lobby-sub">Cada una elige su nombre en su móvil</div>
+    <div class="team-cards">
+      <div class="team-card paula" id="tc-paula" onclick="joinTeam('paula')">
+        <div class="tc-av">🌸</div>
+        <div class="tc-nm">Paula</div>
+        <div class="tc-st" id="tc-paula-st">Tocar para unirse</div>
+      </div>
+      <div class="team-card lucia" id="tc-lucia" onclick="joinTeam('lucia')">
+        <div class="tc-av">⭐</div>
+        <div class="tc-nm">Lucía</div>
+        <div class="tc-st" id="tc-lucia-st">Tocar para unirse</div>
+      </div>
+    </div>
+    <div class="team-msg" id="team-msg">Cada una toca su nombre</div>
+    <div class="team-countdown" id="team-countdown"></div>
+    <button class="back-btn" style="margin-top:16px" onclick="cancelTeam()">← Cancelar</button>
+  </div>
+</div>
+
+<!-- SCREEN: TEAM WAITING -->
+<div class="screen" id="screen-team-waiting">
+  <div class="wheel-wrap">
+    <div class="tw-wrap">
+      <div class="tw-title">¡Tú ya has terminado! 🎉</div>
+      <div class="tw-sub">Esperando a tu compañera…</div>
+      <div class="tw-partner">
+        <div class="tw-pname" id="tw-pname">—</div>
+        <div class="tw-track"><div class="tw-fill" id="tw-fill" style="width:0%"></div></div>
+        <div class="tw-count" id="tw-count">0 / 50 preguntas</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: TEAM CELEBRATION -->
+<div class="screen" id="screen-team-celebration">
+  <div class="wheel-wrap">
+    <div class="tcel-wrap">
+      <div class="tcel-title">🌟 ¡Misión completada!</div>
+      <div class="tcel-sub">Lo habéis conseguido juntas</div>
+      <div class="tcel-cards">
+        <div class="tcel-card">
+          <div class="tcel-card-name" style="color:#FF6B9D">Paula</div>
+          <div class="tcel-card-acc" id="tcel-paula-acc">—</div>
+          <div class="tcel-card-det" id="tcel-paula-det">—</div>
+        </div>
+        <div class="tcel-card">
+          <div class="tcel-card-name" style="color:#A78BFA">Lucía</div>
+          <div class="tcel-card-acc" id="tcel-lucia-acc">—</div>
+          <div class="tcel-card-det" id="tcel-lucia-det">—</div>
+        </div>
+      </div>
+      <div class="tcel-combined">
+        <div class="tcel-comb-label">Precisión del equipo</div>
+        <div class="tcel-comb-val" id="tcel-combined">—</div>
+      </div>
+      <button class="tcel-btn" onclick="teamGoToPrize()">🎁 ¡A por el premio!</button>
+    </div>
+  </div>
 </div>
 
 <!-- SCREEN: EXERCISE -->
@@ -934,6 +1059,11 @@
   </div>
   <div class="progress-bar">
     <div class="progress-fill" id="ex-progress"></div>
+  </div>
+  <div class="partner-widget hidden" id="partner-widget">
+    <span class="pw-label" id="pw-name">—</span>
+    <div class="pw-track"><div class="pw-fill" id="pw-fill" style="width:0%"></div></div>
+    <span class="pw-score" id="pw-score">0/50</span>
   </div>
   <div class="question-card" id="question-card">
     <div class="question-num" id="q-num"></div>
@@ -1222,6 +1352,10 @@
 
 <script>
 const FIREBASE_URL = 'https://kumon-35df7-default-rtdb.europe-west1.firebasedatabase.app/kumon.json';
+const FIREBASE_TEAM_URL = 'https://kumon-35df7-default-rtdb.europe-west1.firebasedatabase.app/kumon/team_session.json';
+function teamPlayerUrl(name) {
+  return `https://kumon-35df7-default-rtdb.europe-west1.firebasedatabase.app/kumon/team_session/${name}.json`;
+}
 const REPASO_START = 40;
 const QUESTIONS_PER_SESSION = 50; // 40 normales + 10 repaso
 const PLAYER_COLLAR = { paula: '#FF6B9D', lucia: '#A78BFA' };
@@ -1281,6 +1415,10 @@ let state = {
   sessionPrizes: null,
   capturedPenalty: 0,
   pendingPrizeDelta: 0,
+  teamMode: false,
+  teamPartner: null,
+  teamPollInterval: null,
+  teamSessionSummary: null,
 };
 
 // ── DATA ────────────────────────────────────────────────────────────────────
@@ -1623,6 +1761,8 @@ function showPlayerReady(name) {
 }
 
 function goHome() {
+  if (state.teamPollInterval) { clearInterval(state.teamPollInterval); state.teamPollInterval = null; }
+  if (state.teamMode) { state.teamMode = false; state.teamPartner = null; }
   if (state.sessionSnapshot) {
     const penalizedMoney = state.data[state.player].money;
 
@@ -1684,6 +1824,19 @@ async function startSession() {
   renderQuestion();
   show('screen-exercise');
   setTimeout(() => document.getElementById('answer-input').focus(), 100);
+
+  // Partner widget — show in team mode, hide in solo
+  const pw = document.getElementById('partner-widget');
+  if (state.teamMode && state.teamPartner) {
+    pw.classList.remove('hidden');
+    document.getElementById('pw-name').textContent = state.teamPartner === 'paula' ? 'Paula' : 'Lucía';
+    document.getElementById('pw-fill').style.background = PLAYER_COLLAR[state.teamPartner];
+    document.getElementById('pw-score').textContent = '0/50';
+    document.getElementById('pw-fill').style.width = '0%';
+    startTeamSessionPoll();
+  } else {
+    pw.classList.add('hidden');
+  }
 }
 
 function renderQuestion() {
@@ -1864,13 +2017,217 @@ function endSession() {
   const perfMsg = deficit >= 20 ? ' 😬 Sesión floja — premios reducidos'
                 : deficit >= 10 ? ' 😐 Puede mejorar — premios algo reducidos'
                 : ' 🌟 ¡Buena sesión!';
-  goToPrizePicker(`${state.sessCorrect} aciertos y ${state.sessWrong} errores —${perfMsg}`);
+  const summary = `${state.sessCorrect} aciertos y ${state.sessWrong} errores —${perfMsg}`;
+  if (state.teamMode) {
+    state.teamSessionSummary = summary;
+    handleTeamSessionEnd(accuracy);
+  } else {
+    goToPrizePicker(summary);
+  }
 }
 
 function goToPrizePicker(summary) {
   document.getElementById('picker-session-summary').textContent = summary;
   state.currentPrize = pickPrize(state.sessionPrizes);
   show('screen-prize-picker');
+}
+
+// ── TEAM MODE ───────────────────────────────────────────────────────────────
+
+async function startTeamMode() {
+  getAudioCtx();
+  state.teamMode = true;
+  state.player = null;
+  state.teamPartner = null;
+  if (state.teamPollInterval) { clearInterval(state.teamPollInterval); state.teamPollInterval = null; }
+
+  for (const name of ['paula', 'lucia']) {
+    const card = document.getElementById(`tc-${name}`);
+    card.className = `team-card ${name}`;
+    card.onclick = () => joinTeam(name);
+    document.getElementById(`tc-${name}-st`).textContent = 'Tocar para unirse';
+  }
+  document.getElementById('team-msg').textContent = 'Cada una toca su nombre';
+  document.getElementById('team-countdown').textContent = '';
+
+  await fetch(FIREBASE_TEAM_URL, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      status: 'waiting', created_at: Date.now(),
+      paula: { joined: false, correct: 0, wrong: 0, total: 0, done: false, accuracy: 0 },
+      lucia: { joined: false, correct: 0, wrong: 0, total: 0, done: false, accuracy: 0 }
+    })
+  });
+
+  show('screen-team-lobby');
+  startTeamLobbyPoll();
+}
+
+async function joinTeam(name) {
+  if (state.player) return;
+  try {
+    const r = await fetch(teamPlayerUrl(name));
+    const p = await r.json();
+    if (p?.joined) {
+      document.getElementById('team-msg').textContent = `¡${name === 'paula' ? 'Paula' : 'Lucía'} ya está! Elige la otra.`;
+      return;
+    }
+  } catch {}
+
+  state.player = name;
+  state.teamPartner = name === 'paula' ? 'lucia' : 'paula';
+
+  await fetch(teamPlayerUrl(name), {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ joined: true })
+  });
+
+  document.getElementById(`tc-${name}`).className = `team-card ${name} mine`;
+  document.getElementById(`tc-${name}`).onclick = null;
+  document.getElementById(`tc-${name}-st`).textContent = '✓ Soy yo';
+  document.getElementById('team-msg').textContent = `Esperando a ${state.teamPartner === 'paula' ? 'Paula' : 'Lucía'}…`;
+  playSelectSound(name);
+}
+
+function startTeamLobbyPoll() {
+  if (state.teamPollInterval) clearInterval(state.teamPollInterval);
+  state.teamPollInterval = setInterval(async () => {
+    if (!state.teamMode) { clearInterval(state.teamPollInterval); return; }
+    try {
+      const r = await fetch(FIREBASE_TEAM_URL);
+      const ts = await r.json();
+      if (!ts) return;
+      for (const name of ['paula', 'lucia']) {
+        if (ts[name]?.joined && name !== state.player) {
+          const card = document.getElementById(`tc-${name}`);
+          if (!card.classList.contains('mine')) {
+            card.className = `team-card ${name} taken`;
+            document.getElementById(`tc-${name}-st`).textContent = '✓ Lista';
+          }
+        }
+      }
+      if (ts.paula?.joined && ts.lucia?.joined && ts.status === 'waiting') {
+        clearInterval(state.teamPollInterval);
+        state.teamPollInterval = null;
+        document.getElementById('tc-paula-st').textContent = '✓ Lista';
+        document.getElementById('tc-lucia-st').textContent = '✓ Lista';
+        document.getElementById('team-msg').textContent = '¡Las dos están listas!';
+        await fetch(FIREBASE_TEAM_URL, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'countdown' })
+        });
+        startTeamCountdown();
+      }
+    } catch {}
+  }, 2000);
+}
+
+async function startTeamCountdown() {
+  const countEl = document.getElementById('team-countdown');
+  for (let i = 3; i >= 1; i--) {
+    countEl.textContent = i;
+    await new Promise(r => setTimeout(r, 900));
+  }
+  countEl.textContent = '🚀';
+  await new Promise(r => setTimeout(r, 500));
+  await showPlayerReady(state.player);
+  await startSession();
+}
+
+function cancelTeam() {
+  state.teamMode = false;
+  state.player = null;
+  state.teamPartner = null;
+  if (state.teamPollInterval) { clearInterval(state.teamPollInterval); state.teamPollInterval = null; }
+  show('screen-select');
+}
+
+function startTeamSessionPoll() {
+  if (state.teamPollInterval) clearInterval(state.teamPollInterval);
+  state.teamPollInterval = setInterval(async () => {
+    if (!state.teamMode || !state.player) return;
+    try {
+      await fetch(teamPlayerUrl(state.player), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ correct: state.sessCorrect, wrong: state.sessWrong, total: state.currentQ })
+      });
+      const r = await fetch(teamPlayerUrl(state.teamPartner));
+      const pd = await r.json();
+      if (pd) {
+        const pct = Math.min(100, Math.round((pd.total || 0) / 50 * 100));
+        document.getElementById('pw-fill').style.width = pct + '%';
+        document.getElementById('pw-score').textContent = `${pd.correct || 0}✓ ${pd.wrong || 0}✗`;
+      }
+    } catch {}
+  }, 3000);
+}
+
+async function handleTeamSessionEnd(accuracy) {
+  if (state.teamPollInterval) { clearInterval(state.teamPollInterval); state.teamPollInterval = null; }
+  try {
+    await fetch(teamPlayerUrl(state.player), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ done: true, accuracy, correct: state.sessCorrect, wrong: state.sessWrong, total: state.currentQ })
+    });
+    const r = await fetch(FIREBASE_TEAM_URL);
+    const ts = await r.json();
+    if (ts[state.teamPartner]?.done) {
+      showTeamCelebration(ts);
+    } else {
+      showTeamWaiting(ts);
+    }
+  } catch { goToPrizePicker(state.teamSessionSummary || ''); }
+}
+
+function showTeamWaiting(ts) {
+  const partner = state.teamPartner;
+  const pName = partner === 'paula' ? 'Paula' : 'Lucía';
+  const pData = ts[partner] || {};
+  const pct = Math.min(100, Math.round((pData.total || 0) / 50 * 100));
+  document.getElementById('tw-pname').textContent = pName;
+  const fill = document.getElementById('tw-fill');
+  fill.style.background = PLAYER_COLLAR[partner];
+  fill.style.width = pct + '%';
+  document.getElementById('tw-count').textContent = `${pData.total || 0} / 50 preguntas`;
+  show('screen-team-waiting');
+
+  state.teamPollInterval = setInterval(async () => {
+    try {
+      const r = await fetch(teamPlayerUrl(partner));
+      const pd = await r.json();
+      const pct2 = Math.min(100, Math.round((pd?.total || 0) / 50 * 100));
+      document.getElementById('tw-fill').style.width = pct2 + '%';
+      document.getElementById('tw-count').textContent = `${pd?.total || 0} / 50 preguntas`;
+      if (pd?.done) {
+        clearInterval(state.teamPollInterval);
+        state.teamPollInterval = null;
+        const r2 = await fetch(FIREBASE_TEAM_URL);
+        showTeamCelebration(await r2.json());
+      }
+    } catch {}
+  }, 2000);
+}
+
+function showTeamCelebration(ts) {
+  const pa = ts.paula || {}, lu = ts.lucia || {};
+  const combined = Math.round(((pa.accuracy || 0) + (lu.accuracy || 0)) / 2);
+  document.getElementById('tcel-paula-acc').textContent = (pa.accuracy || 0) + '%';
+  document.getElementById('tcel-paula-det').textContent = `${pa.correct || 0} ✓  ${pa.wrong || 0} ✗`;
+  document.getElementById('tcel-lucia-acc').textContent = (lu.accuracy || 0) + '%';
+  document.getElementById('tcel-lucia-det').textContent = `${lu.correct || 0} ✓  ${lu.wrong || 0} ✗`;
+  document.getElementById('tcel-combined').textContent = combined + '%';
+  show('screen-team-celebration');
+  launchConfetti();
+  rainMoney(0.5);
+}
+
+function teamGoToPrize() {
+  goToPrizePicker(state.teamSessionSummary || '¡Sesión en equipo completada! 🌟');
 }
 
 function startPrizeMechanic(type) {
