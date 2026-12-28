@@ -2105,15 +2105,29 @@ async function startTeamMode() {
   document.getElementById('team-msg').textContent = 'Cada una toca su nombre';
   document.getElementById('team-countdown').textContent = '';
 
-  await fetch(FIREBASE_TEAM_URL, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      status: 'waiting', created_at: Date.now(),
-      paula: { joined: false, correct: 0, wrong: 0, total: 0, done: false, accuracy: 0 },
-      lucia: { joined: false, correct: 0, wrong: 0, total: 0, done: false, accuracy: 0 }
-    })
-  });
+  // Solo crear sesión nueva si no hay una activa reciente.
+  // Si ambos dispositivos hacen PUT simultáneo se sobreescriben mutuamente
+  // y se pierden los joined. En su lugar el segundo dispositivo se une a la existente.
+  let needsCreate = true;
+  try {
+    const r = await fetch(FIREBASE_TEAM_URL);
+    const existing = await r.json();
+    const age = Date.now() - (existing?.created_at || 0);
+    const activeStatus = ['waiting', 'countdown'].includes(existing?.status);
+    if (existing && age < 120000 && activeStatus) needsCreate = false;
+  } catch {}
+
+  if (needsCreate) {
+    await fetch(FIREBASE_TEAM_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        status: 'waiting', created_at: Date.now(),
+        paula: { joined: false, correct: 0, wrong: 0, total: 0, done: false, accuracy: 0 },
+        lucia: { joined: false, correct: 0, wrong: 0, total: 0, done: false, accuracy: 0 }
+      })
+    });
+  }
 
   show('screen-team-lobby');
   startTeamLobbyPoll();
@@ -2199,6 +2213,11 @@ function cancelTeam() {
   state.player = null;
   state.teamPartner = null;
   if (state.teamPollInterval) { clearInterval(state.teamPollInterval); state.teamPollInterval = null; }
+  fetch(FIREBASE_TEAM_URL, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: 'cancelled' })
+  }).catch(() => {});
   show('screen-select');
 }
 
