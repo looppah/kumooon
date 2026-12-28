@@ -2845,10 +2845,13 @@ function showBoostEffect() {
   const qt = document.getElementById('q-text');
   if (qt) {
     qt.classList.remove('chroma');
-    void qt.offsetWidth; // force reflow to restart animation
+    void qt.offsetWidth;
     qt.classList.add('chroma');
     qt.addEventListener('animationend', () => qt.classList.remove('chroma'), { once: true });
   }
+
+  // Lluvia masiva de confeti al responder rápido
+  spawnConfetti(220, 100);
 }
 
 function playCoinSound() {
