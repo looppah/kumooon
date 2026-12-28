@@ -2165,6 +2165,14 @@ function startTeamLobbyPoll() {
   state.teamPollInterval = setInterval(async () => {
     if (!state.teamMode) { clearInterval(state.teamPollInterval); return; }
     try {
+      // Re-afirmar joined en cada tick — defiende contra PUTs tardíos que lo reseteen
+      if (state.player) {
+        await fetch(teamPlayerUrl(state.player), {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ joined: true })
+        });
+      }
       const r = await fetch(FIREBASE_TEAM_URL);
       const ts = await r.json();
       if (!ts) return;
