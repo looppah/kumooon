@@ -872,14 +872,45 @@
   @keyframes cardRight { from { transform: translateX( 130%); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* ── TEAM MODE ──────────────────────────────────────────────────────────── */
-.team-btn {
-  display: block; width: calc(100% - 48px); max-width: 300px;
-  margin: 20px auto 0; padding: 14px 20px;
-  background: rgba(255,255,255,0.05); border: 2px dashed rgba(255,255,255,0.2);
-  border-radius: 20px; color: var(--text); font-size: 1rem; font-weight: 700;
-  cursor: pointer; letter-spacing: 0.03em; transition: transform 0.15s, border-color 0.2s;
+.supersister-btn {
+  display: block; width: calc(100% - 48px); max-width: 340px;
+  margin: 28px auto 0; padding: 20px 24px;
+  background: linear-gradient(135deg, #FF006E, #8338EC, #06D6A0, #FF006E);
+  background-size: 300% 300%;
+  border: none; border-radius: 20px; color: #fff;
+  font-size: 1.25rem; font-weight: 900; cursor: pointer;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  position: relative; overflow: hidden;
+  animation: ssGradShift 4s ease infinite, ssGlow 2s ease-in-out infinite;
+  transition: transform 0.15s;
 }
-.team-btn:active { transform: scale(0.97); border-color: rgba(255,255,255,0.4); }
+.supersister-btn:not(.locked):active { transform: scale(0.97); }
+.supersister-btn::after {
+  content: ''; position: absolute; top: -50%; left: -60%;
+  width: 35%; height: 200%; background: rgba(255,255,255,0.18);
+  transform: skewX(-20deg); animation: ssSweep 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes ssGradShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes ssGlow {
+  0%,100% { box-shadow: 0 0 16px #FF006E99, 0 0 32px #8338EC66, 0 0 64px #8338EC22; }
+  50%      { box-shadow: 0 0 28px #FF006ECC, 0 0 56px #8338ECAA, 0 0 96px #06D6A055; }
+}
+@keyframes ssSweep {
+  0%   { left: -60%; }
+  100% { left: 130%; }
+}
+.supersister-btn.locked {
+  background: rgba(255,255,255,0.05) !important;
+  animation: none !important; box-shadow: none !important;
+  color: rgba(255,255,255,0.25); cursor: default;
+}
+.supersister-btn.locked::after { display: none; }
+.ss-lock-msg { text-align: center; font-size: 0.78rem; color: var(--muted); margin-top: 7px; min-height: 18px; }
 .team-lobby-title { font-size: 1.8rem; font-weight: 900; margin-bottom: 6px; }
 .team-lobby-sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 28px; }
 .team-cards { display: flex; gap: 16px; justify-content: center; margin-bottom: 24px; }
@@ -976,7 +1007,8 @@
       <div class="streak-display" id="lucia-streak"></div>
     </div>
   </div>
-  <button class="team-btn" onclick="startTeamMode()">👯‍♀️ Jugar juntas</button>
+  <button class="supersister-btn" id="supersister-btn" onclick="startTeamMode()">⚡ SUPER SISTERS ⚡</button>
+  <div class="ss-lock-msg" id="ss-lock-msg"></div>
 </div>
 
 <!-- SCREEN: TEAM LOBBY -->
@@ -1423,7 +1455,7 @@ let state = {
 
 // ── DATA ────────────────────────────────────────────────────────────────────
 
-const DEFAULT_PLAYER = { money: 0, sessions: 0, total_correct: 0, total_wrong: 0, mistakes: {}, slow: {}, sessions_log: [], prizes_log: [], abandoned_log: [], streak: 0, last_played: null, level: 'basic' };
+const DEFAULT_PLAYER = { money: 0, sessions: 0, total_correct: 0, total_wrong: 0, mistakes: {}, slow: {}, sessions_log: [], prizes_log: [], abandoned_log: [], streak: 0, last_played: null, level: 'basic', last_team_at: null };
 
 const LEVEL_LABELS = {
   basic: { name: 'Básico',  desc: 'Sumas 1 dígito',    emoji: '➕' },
@@ -1511,6 +1543,28 @@ function updateBadges() {
   if (!state.data) return;
   document.getElementById('paula-money-badge').textContent = formatMoney(state.data.paula.money);
   document.getElementById('lucia-money-badge').textContent = formatMoney(state.data.lucia.money);
+  updateSuperSistersBtn();
+}
+
+function updateSuperSistersBtn() {
+  const btn = document.getElementById('supersister-btn');
+  const msg = document.getElementById('ss-lock-msg');
+  if (!btn || !state.data) return;
+  const pa = state.data.paula, lu = state.data.lucia;
+  const paLeft = pa.last_team_at == null ? 0 : Math.max(0, 5 - (pa.sessions - pa.last_team_at));
+  const luLeft = lu.last_team_at == null ? 0 : Math.max(0, 5 - (lu.sessions - lu.last_team_at));
+  if (paLeft === 0 && luLeft === 0) {
+    btn.classList.remove('locked');
+    btn.disabled = false;
+    msg.textContent = '';
+  } else {
+    btn.classList.add('locked');
+    btn.disabled = true;
+    const parts = [];
+    if (paLeft > 0) parts.push(`Paula: ${paLeft} partida${paLeft !== 1 ? 's' : ''} más`);
+    if (luLeft > 0) parts.push(`Lucía: ${luLeft} partida${luLeft !== 1 ? 's' : ''} más`);
+    msg.textContent = '🔒 ' + parts.join(' · ');
+  }
 }
 
 function formatMoney(v) {
@@ -2174,6 +2228,14 @@ async function handleTeamSessionEnd(accuracy) {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ done: true, accuracy, correct: state.sessCorrect, wrong: state.sessWrong, total: state.currentQ })
+    });
+    // Save cooldown: lock SUPER SISTERS for 5 more sessions
+    const sessions = state.data[state.player].sessions;
+    state.data[state.player].last_team_at = sessions;
+    await fetch(`https://kumon-35df7-default-rtdb.europe-west1.firebasedatabase.app/kumon/${state.player}.json`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ last_team_at: sessions })
     });
     const r = await fetch(FIREBASE_TEAM_URL);
     const ts = await r.json();
