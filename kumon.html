@@ -2163,17 +2163,19 @@ function startTeamLobbyPoll() {
           }
         }
       }
-      if (ts.paula?.joined && ts.lucia?.joined && ts.status === 'waiting') {
+      if (ts.paula?.joined && ts.lucia?.joined && (ts.status === 'waiting' || ts.status === 'countdown')) {
         clearInterval(state.teamPollInterval);
         state.teamPollInterval = null;
         document.getElementById('tc-paula-st').textContent = '✓ Lista';
         document.getElementById('tc-lucia-st').textContent = '✓ Lista';
         document.getElementById('team-msg').textContent = '¡Las dos están listas!';
-        await fetch(FIREBASE_TEAM_URL, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: 'countdown' })
-        });
+        if (ts.status === 'waiting') {
+          await fetch(FIREBASE_TEAM_URL, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: 'countdown' })
+          });
+        }
         startTeamCountdown();
       }
     } catch {}
