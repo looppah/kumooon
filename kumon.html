@@ -1836,7 +1836,7 @@ function endSession() {
     mistakes_count: Object.keys(pd.mistakes).length,
     level: pd.level || 'basic'
   });
-  if (pd.sessions_log.length > 30) pd.sessions_log = pd.sessions_log.slice(-30);
+  if (pd.sessions_log.length > 500) pd.sessions_log = pd.sessions_log.slice(-500);
 
   // Streak
   const today = new Date().toISOString().slice(0, 10);
