@@ -2776,7 +2776,7 @@ function drawLineChart(canvasId, data, color, unit) {
   const pad = { top: 12, right: 12, bottom: 28, left: 38 };
   const w = W - pad.left - pad.right;
   const h = H - pad.top - pad.bottom;
-  const d = data.slice(-15);
+  const d = data;
 
   if (d.length < 2) {
     ctx.fillStyle = 'rgba(255,255,255,0.3)';
