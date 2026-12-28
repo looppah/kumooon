@@ -1045,6 +1045,7 @@
         <div class="tw-track"><div class="tw-fill" id="tw-fill" style="width:0%"></div></div>
         <div class="tw-count" id="tw-count">0 / 50 preguntas</div>
       </div>
+      <button class="tcel-btn" id="tw-skip-btn" onclick="teamGoToPrize()" style="display:none;margin-top:24px">Continuar al premio →</button>
     </div>
   </div>
 </div>
@@ -2252,20 +2253,27 @@ function startTeamSessionPoll() {
 
 async function handleTeamSessionEnd(accuracy) {
   if (state.teamPollInterval) { clearInterval(state.teamPollInterval); state.teamPollInterval = null; }
+
+  // Marcar done:true con reintentos — es crítico que llegue a Firebase
+  const donePayload = JSON.stringify({ done: true, accuracy, correct: state.sessCorrect, wrong: state.sessWrong, total: state.currentQ });
+  let marked = false;
+  for (let i = 0; i < 4 && !marked; i++) {
+    try {
+      await fetch(teamPlayerUrl(state.player), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: donePayload });
+      marked = true;
+    } catch { await new Promise(r => setTimeout(r, 600)); }
+  }
+
+  // Guardar cooldown aparte — no bloquea el flujo aunque falle
+  const sessions = state.data[state.player].sessions;
+  state.data[state.player].last_team_at = sessions;
+  fetch(`https://kumon-35df7-default-rtdb.europe-west1.firebasedatabase.app/kumon/${state.player}.json`, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ last_team_at: sessions })
+  }).catch(() => {});
+
+  // Comprobar si la compañera ya terminó
   try {
-    await fetch(teamPlayerUrl(state.player), {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ done: true, accuracy, correct: state.sessCorrect, wrong: state.sessWrong, total: state.currentQ })
-    });
-    // Save cooldown: lock SUPER SISTERS for 5 more sessions
-    const sessions = state.data[state.player].sessions;
-    state.data[state.player].last_team_at = sessions;
-    await fetch(`https://kumon-35df7-default-rtdb.europe-west1.firebasedatabase.app/kumon/${state.player}.json`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ last_team_at: sessions })
-    });
     const r = await fetch(FIREBASE_TEAM_URL);
     const ts = await r.json();
     if (ts[state.teamPartner]?.done) {
@@ -2273,7 +2281,7 @@ async function handleTeamSessionEnd(accuracy) {
     } else {
       showTeamWaiting(ts);
     }
-  } catch { goToPrizePicker(state.teamSessionSummary || ''); }
+  } catch { showTeamWaiting({ paula: {}, lucia: {} }); }
 }
 
 function showTeamWaiting(ts) {
@@ -2286,7 +2294,14 @@ function showTeamWaiting(ts) {
   fill.style.background = PLAYER_COLLAR[partner];
   fill.style.width = pct + '%';
   document.getElementById('tw-count').textContent = `${pData.total || 0} / 50 preguntas`;
+  document.getElementById('tw-skip-btn').style.display = 'none';
   show('screen-team-waiting');
+
+  // Botón de escape tras 30 segundos por si la compañera se quedó bloqueada
+  const skipTimer = setTimeout(() => {
+    const btn = document.getElementById('tw-skip-btn');
+    if (btn) btn.style.display = '';
+  }, 30000);
 
   state.teamPollInterval = setInterval(async () => {
     try {
@@ -2296,6 +2311,7 @@ function showTeamWaiting(ts) {
       document.getElementById('tw-fill').style.width = pct2 + '%';
       document.getElementById('tw-count').textContent = `${pd?.total || 0} / 50 preguntas`;
       if (pd?.done) {
+        clearTimeout(skipTimer);
         clearInterval(state.teamPollInterval);
         state.teamPollInterval = null;
         const r2 = await fetch(FIREBASE_TEAM_URL);
