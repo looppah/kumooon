@@ -1799,7 +1799,8 @@ async function startSession() {
   const pd = state.data[state.player];
   state.sessionSnapshot = JSON.parse(JSON.stringify(pd));
   // Penalización por abandonar: se descuenta ahora y se devuelve al terminar
-  const penalty = Math.min(+(pd.money || 0), 0.10);
+  // En modo equipo no aplica — jugar juntas desincentiva el abandono por sí solo
+  const penalty = state.teamMode ? 0 : Math.min(+(pd.money || 0), 0.10);
   state.sessionPenalty = penalty;
   pd.money = +(pd.money - penalty).toFixed(2);
   saveData();
