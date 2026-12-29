@@ -3168,6 +3168,9 @@ function showProfile() {
 let _ganaPastaAB = null;
 fetch('gana-pasta.mp3').then(r => r.arrayBuffer()).then(ab => _ganaPastaAB = ab).catch(() => {});
 
+let _volvereAB = null;
+fetch('volvere.mp3').then(r => r.arrayBuffer()).then(ab => _volvereAB = ab).catch(() => {});
+
 let _audioCtx = null;
 let _teamMusicPlaying = false;
 let _teamMusicBarTimer = null;
@@ -3236,6 +3239,19 @@ function triggerBossDefeat() {
     window.BOSS.defeat(() => { ssEmojiExplosion(50); });
   }
   neonFlash(); neonFlash(); screenShake();
+  if (_volvereAB) {
+    try {
+      const ctx = getAudioCtx();
+      ctx.decodeAudioData(_volvereAB.slice(0), decoded => {
+        const src = ctx.createBufferSource();
+        src.buffer = decoded;
+        const g = ctx.createGain();
+        g.gain.value = 1.0;
+        src.connect(g); g.connect(ctx.destination);
+        src.start(ctx.currentTime + 0.3);
+      });
+    } catch {}
+  }
   const el = document.createElement('div');
   el.textContent = '💥 ¡MATEMONSTRUO DERROTADO! 💥';
   el.style.cssText = `position:fixed;top:35%;left:50%;transform:translate(-50%,-50%);
