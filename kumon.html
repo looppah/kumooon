@@ -2685,14 +2685,14 @@ let _plinkoDropped = false;
 const PLINKO_SLOT = [
   {label:'10c', color:'#FF6B6B'},{label:'20c',color:'#FFD93D'},
   {label:'50c', color:'#6BCB77'},{label:'1€', color:'#4D96FF'},
-  {label:'★',   color:'#C77DFF'},
-  {label:'1€',  color:'#4D96FF'},{label:'50c',color:'#6BCB77'},
-  {label:'20c', color:'#FFD93D'},{label:'10c',color:'#FF6B6B'},
+  {label:'5€',  color:'#C77DFF'},{label:'10€',color:'#FF9F1C'},
+  {label:'5€',  color:'#C77DFF'},{label:'1€', color:'#4D96FF'},
+  {label:'50c', color:'#6BCB77'},
 ];
 
 function _prizeToSlot(label) {
-  const m = {'0.10€':[0,8],'0.20€':[1,7],'0.50€':[2,6],'1 €':[3,5],'5 €':[4],'10 €':[4]};
-  const opts = m[label] || [4];
+  const m = {'0.10€':[0],'0.20€':[1],'0.50€':[2,8],'1 €':[3,7],'5 €':[4,6],'10 €':[5]};
+  const opts = m[label] || [5];
   return opts[Math.floor(Math.random() * opts.length)];
 }
 
