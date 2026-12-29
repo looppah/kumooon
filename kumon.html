@@ -1596,6 +1596,7 @@ let state = {
   bossHP: 0,
   bossDefeated: false,
   teamCombo: 0,
+  sessCombo: 0,
 };
 
 // ── DATA ────────────────────────────────────────────────────────────────────
@@ -2016,6 +2017,7 @@ async function startSession() {
   state.bossDefeated = false;
   state.lastMilestone = 0;
   state.teamCombo = 0;
+  state.sessCombo = 0;
   document.getElementById('boss-panel').style.display = 'none';
   document.getElementById('team-combo').style.display = 'none';
 
@@ -2129,6 +2131,8 @@ function checkAnswer() {
     const levelSessions = (pd.sessions_log || []).filter(s => (s.level || 'basic') === level);
     const levelAvg = levelSessions.length >= 2
       ? levelSessions.reduce((s, e) => s + e.avg_time, 0) / levelSessions.length : null;
+    state.sessCombo++;
+    if (state.sessCombo === 3) playSigueAsi();
     if (state.teamMode) {
       teamCrazyEffect();
       state.teamCombo++;
@@ -2160,6 +2164,7 @@ function checkAnswer() {
     card.addEventListener('animationend', () => card.classList.remove('shake'), { once: true });
     pd.mistakes[q.key] = (pd.mistakes[q.key] || 0) + 1;
     playSound('wrong');
+    state.sessCombo = 0;
     if (state.teamMode) {
       updateTeamCombo(true);
       state.teamCombo = 0;
@@ -3171,6 +3176,9 @@ fetch('gana-pasta.mp3').then(r => r.arrayBuffer()).then(ab => _ganaPastaAB = ab)
 let _volvereAB = null;
 fetch('volvere.mp3').then(r => r.arrayBuffer()).then(ab => _volvereAB = ab).catch(() => {});
 
+let _sigueAsiAB = null;
+fetch('sigue_asi.mp3').then(r => r.arrayBuffer()).then(ab => _sigueAsiAB = ab).catch(() => {});
+
 let _audioCtx = null;
 let _teamMusicPlaying = false;
 let _teamMusicBarTimer = null;
@@ -3231,6 +3239,21 @@ function updateBossUI(wasHit) {
   } else {
     window.BOSS.attack(state.bossHP, BOSS_MAX_HP);
   }
+}
+
+function playSigueAsi() {
+  if (!_sigueAsiAB) return;
+  try {
+    const ctx = getAudioCtx();
+    ctx.decodeAudioData(_sigueAsiAB.slice(0), decoded => {
+      const src = ctx.createBufferSource();
+      src.buffer = decoded;
+      const g = ctx.createGain();
+      g.gain.value = 1.5;
+      src.connect(g); g.connect(ctx.destination);
+      src.start(ctx.currentTime);
+    });
+  } catch {}
 }
 
 function triggerBossDefeat() {
