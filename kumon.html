@@ -4466,16 +4466,16 @@ function playIntro() {
 
 // ── UPDATE CHECK ─────────────────────────────────────────────────────────────
 (async function() {
-  async function getTag() {
+  async function getVersion() {
     try {
-      const r = await fetch(location.href, { method:'HEAD', cache:'no-store' });
-      return r.headers.get('etag') || r.headers.get('last-modified');
+      const r = await fetch('v.txt?t=' + Date.now(), { cache:'no-store' });
+      return r.ok ? (await r.text()).trim() : null;
     } catch { return null; }
   }
-  const initial = await getTag();
+  const initial = await getVersion();
   if (!initial) return;
   setInterval(async () => {
-    const current = await getTag();
+    const current = await getVersion();
     if (current && current !== initial && !document.getElementById('update-banner')) {
       const b = document.createElement('div');
       b.id = 'update-banner';
