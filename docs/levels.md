@@ -6,10 +6,10 @@ Sumas de un dígito: `a + b` donde `a, b ∈ [1, 9]`
 - Paula y Lucía están aquí ahora
 
 ## Nivel 2 — `carry` (próximo para Lucía)
-Sumas con llevada: `a + b` donde `a ∈ [11–29]`, `b ∈ [1–9]`, y `(a % 10) + b > 9`
-- Ejemplos: 17+8=25, 25+6=31, 29+4=33
+Sumas con llevada: `a + b` donde `a ∈ [31–59]`, `b ∈ [1–9]`, y `(a % 10) + b > 9`
+- Ejemplos: 37+8=45, 45+6=51, 59+4=63
 - Fuerza el concepto de llevada en unidades
-- Rango de respuestas: 12–38
+- Rango de respuestas: 32–68
 - Implementación: en `generateQuestions()` filtrar por `(a % 10) + b > 9`
 
 ## Nivel 3 — `subtraction` (futuro)
