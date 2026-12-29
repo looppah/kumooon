@@ -4264,18 +4264,33 @@ function playIntro() {
 
   let musicStarted = false;
   let dismissTimer = null;
-  const silentTimer = setTimeout(goHome, 6000); // auto-skip sin sonido si no tocan
 
+  function startMusic() {
+    if (musicStarted) return;
+    musicStarted = true;
+    burstSparks();
+    try { getAudioCtx().resume().then(() => playEpicIntroMusic()); } catch {}
+    dismissTimer = setTimeout(goHome, 3800);
+  }
+
+  // Intentar autoplay inmediato (funciona en muchos navegadores de escritorio)
+  setTimeout(() => {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'running') {
+        _audioCtx = ctx;
+        startMusic();
+      } else {
+        ctx.close();
+      }
+    } catch {}
+  }, 300); // pequeño delay para que las letras aparezcan primero
+
+  // Si el autoplay falla, el primer click arranca la música
   el.addEventListener('click', () => {
     if (!musicStarted) {
-      // Primer tap = gesto de usuario → AudioContext puede arrancar
-      musicStarted = true;
-      clearTimeout(silentTimer);
-      burstSparks();
-      try { getAudioCtx().resume().then(() => playEpicIntroMusic()); } catch {}
-      dismissTimer = setTimeout(goHome, 3800); // deja que suene la fanfarria entera
+      startMusic();
     } else {
-      // Segundo tap = saltar
       clearTimeout(dismissTimer);
       goHome();
     }
