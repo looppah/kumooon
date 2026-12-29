@@ -2085,7 +2085,7 @@ function renderQuestion() {
   state.pausedElapsed = 0;
   state.questionStartTime = Date.now();
   setTimeout(() => input.focus(), 50);
-  if (state.currentQ === REPASO_START && !state.boss) {
+  if (state.teamMode && state.currentQ === REPASO_START && !state.boss) {
     spawnBoss();
   }
 }
