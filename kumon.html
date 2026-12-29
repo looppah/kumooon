@@ -1537,6 +1537,10 @@ function dogAvatarSVG(collarColor, size = 80) {
   </svg>`;
 }
 
+function localDateStr(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
 const PRIZES = [
   { label: '0.10€', value: 0.10, prob: 0.60,  color: '#FF6B6B', dark: '#CC4444', text: '🪙 10 céntimos' },
   { label: '0.20€', value: 0.20, prob: 0.25,  color: '#FFD93D', dark: '#CC9900', text: '⭐ 20 céntimos' },
@@ -2236,7 +2240,7 @@ function endSession() {
     ? +(state.sessionTimes.reduce((s, t) => s + Math.min(t.time, 20), 0) / state.sessionTimes.length).toFixed(1)
     : 0;
   pd.sessions_log.push({
-    date: new Date().toISOString().slice(0, 10),
+    date: localDateStr(),
     correct: state.sessCorrect,
     wrong: state.sessWrong,
     accuracy,
@@ -2247,8 +2251,8 @@ function endSession() {
   if (pd.sessions_log.length > 500) pd.sessions_log = pd.sessions_log.slice(-500);
 
   // Streak
-  const today = new Date().toISOString().slice(0, 10);
-  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  const today = localDateStr();
+  const yesterday = localDateStr(new Date(Date.now() - 86400000));
   if (pd.last_played !== today) {
     pd.streak = pd.last_played === yesterday ? (pd.streak || 0) + 1 : 1;
     pd.last_played = today;
