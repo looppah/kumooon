@@ -1739,6 +1739,8 @@ function updateBadges() {
   if (!state.data) return;
   document.getElementById('paula-money-badge').textContent = formatMoney(state.data.paula.money);
   document.getElementById('lucia-money-badge').textContent = formatMoney(state.data.lucia.money);
+  updateStreakDisplay('paula');
+  updateStreakDisplay('lucia');
   updateSuperSistersBtn();
 }
 
