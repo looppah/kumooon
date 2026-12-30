@@ -2147,6 +2147,7 @@ async function startSession() {
   state.bossHP = 0;
   state.bossDefeated = false;
   state.lastMilestone = 0;
+  state._teamPartnerPrizeDone = false;
   state.teamCombo = 0;
   state.sessCombo = 0;
   document.getElementById('boss-panel').style.display = 'none';
@@ -2314,7 +2315,7 @@ function checkAnswer() {
     state.currentQ < QUESTIONS_PER_SESSION - 1 ? 'Siguiente →' : 'Ver resultados 🎉';
 
   input.focus(); // Dentro del gesto del usuario — iOS mantiene el teclado abierto
-  setTimeout(nextQuestion, 1200);
+  state.nextQTimer = setTimeout(nextQuestion, 1200);
 }
 
 function updateSessionCounters() {
@@ -2323,6 +2324,7 @@ function updateSessionCounters() {
 }
 
 function nextQuestion() {
+  clearTimeout(state.nextQTimer);
   state.currentQ++;
   if (state.currentQ >= QUESTIONS_PER_SESSION) {
     endSession();
@@ -2735,6 +2737,33 @@ function onMgPrizeDone(prize) {
   playCashSound(prize.value);
   rainMoney(prize.value);
   launchConfetti();
+
+  // En modo equipo con un solo dispositivo: dar premio también a la compañera
+  const continueBtn = document.querySelector('#mg-prize-reveal .continue-btn');
+  if (state.teamMode && state.teamPartner && !state._teamPartnerPrizeDone) {
+    state._teamPartnerPrizeDone = true;
+    const partnerName = state.teamPartner === 'paula' ? 'Paula' : 'Lucía';
+    continueBtn.textContent = `¡Ahora le toca a ${partnerName}! 🎁`;
+    continueBtn.onclick = () => {
+      // Cambiar al jugador compañero
+      const tmp = state.player;
+      state.player = state.teamPartner;
+      state.teamPartner = tmp;
+      // Construir premios para la compañera
+      const partnerPd = state.data[state.player];
+      const prevLog = (partnerPd.sessions_log || []).slice(0, -1);
+      const lastAcc = prevLog.length ? prevLog.slice(-1)[0].accuracy : 95;
+      state.sessionPrizes = buildAdjustedPrizes(lastAcc, prevLog);
+      // Resetear y mostrar picker para la compañera
+      document.getElementById('mg-prize-reveal').classList.remove('show');
+      continueBtn.textContent = 'Ver mi hucha →';
+      continueBtn.onclick = showProfile;
+      goToPrizePicker(`¡Premio de ${state.player === 'paula' ? 'Paula' : 'Lucía'}! 🌟`);
+    };
+  } else {
+    continueBtn.textContent = 'Ver mi hucha →';
+    continueBtn.onclick = showProfile;
+  }
 }
 
 // ── ENVELOPE ────────────────────────────────────────────────────────────────
