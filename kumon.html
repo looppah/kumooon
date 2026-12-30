@@ -2607,9 +2607,11 @@ async function handleTeamSessionEnd(accuracy) {
     } catch { await new Promise(r => setTimeout(r, 600)); }
   }
 
-  // Guardar cooldown aparte — no bloquea el flujo aunque falle
+  // Guardar cooldown y resetear teamMode para que futuras sesiones sean solo
   const sessions = state.data[state.player].sessions;
   state.data[state.player].last_team_at = sessions;
+  state.teamMode = false;
+  state.teamPartner = null;
   fetch(`https://kumon-35df7-default-rtdb.europe-west1.firebasedatabase.app/kumon/${state.player}.json`, {
     method: 'PATCH', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ last_team_at: sessions })
