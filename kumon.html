@@ -1088,32 +1088,33 @@
 }
 
 /* ── BOSS 3D OVERLAY ── */
-#boss-bg { display:none; position:fixed; inset:0; z-index:50; pointer-events:none; }
-#boss-bg.active { display:block; }
+/* Boss split layout: canvas fijo en la mitad superior, pregunta debajo */
+#boss-bg { display:none; position:fixed; top:0; left:0; right:0; z-index:50; pointer-events:none; }
+#boss-bg.active { display:block; height:42vh; min-height:150px; max-height:320px; }
 #boss-canvas { width:100%; height:100%; display:block; }
 #boss-screen-flash { position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity 0.05s; }
 #boss-2d-overlay { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
 #boss-hud {
-  position:absolute; top:0; left:0; right:0;
-  padding:16px 24px 24px;
-  background:linear-gradient(to bottom,rgba(0,0,0,0.88) 60%,transparent 100%);
+  position:absolute; bottom:0; left:0; right:0;
+  padding:6px 16px 10px;
+  background:linear-gradient(to top,rgba(0,0,0,0.92) 60%,transparent 100%);
   pointer-events:none; z-index:10; text-align:center;
 }
 #boss-title-3d {
-  font-family:'Bangers',cursive; font-size:1.7rem; letter-spacing:5px;
-  color:#EF4444; text-shadow:0 0 20px #FF000088,0 0 40px #FF000044;
-  margin-bottom:10px; animation:bossTitle3dPulse 2s ease-in-out infinite alternate;
+  font-family:'Bangers',cursive; font-size:1rem; letter-spacing:4px;
+  color:#EF4444; text-shadow:0 0 12px #FF000088;
+  margin-bottom:5px; animation:bossTitle3dPulse 2s ease-in-out infinite alternate;
 }
 @keyframes bossTitle3dPulse {
-  from { text-shadow:0 0 20px #FF000088,0 0 40px #FF000044; }
-  to   { text-shadow:0 0 30px #FF4444cc,0 0 60px #FF222266; }
+  from { text-shadow:0 0 12px #FF000088; }
+  to   { text-shadow:0 0 20px #FF4444cc; }
 }
-#boss-hp-wrap-3d { max-width:520px; margin:0 auto; }
+#boss-hp-wrap-3d { max-width:420px; margin:0 auto; }
 #boss-hp-track-3d {
-  height:36px; background:rgba(0,0,0,0.6);
-  border:2px solid rgba(255,80,80,0.5); border-radius:8px;
+  height:26px; background:rgba(0,0,0,0.6);
+  border:2px solid rgba(255,80,80,0.5); border-radius:6px;
   overflow:hidden; position:relative;
-  box-shadow:0 0 18px rgba(255,0,0,0.3),inset 0 2px 6px rgba(0,0,0,0.5);
+  box-shadow:0 0 12px rgba(255,0,0,0.3),inset 0 2px 4px rgba(0,0,0,0.5);
 }
 #boss-hp-fill-3d {
   height:100%; width:100%;
@@ -1121,24 +1122,28 @@
   transition:width 0.35s ease,background 0.5s; position:relative;
 }
 #boss-hp-fill-3d::after {
-  content:''; position:absolute; top:4px; left:8px; right:8px; height:8px;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.28),transparent); border-radius:4px;
+  content:''; position:absolute; top:3px; left:6px; right:6px; height:6px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.28),transparent); border-radius:3px;
 }
 #boss-hp-label-3d {
   position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-  font-size:1rem; font-weight:900; letter-spacing:3px;
-  color:#fff; text-shadow:0 1px 4px rgba(0,0,0,0.9);
+  font-size:0.8rem; font-weight:900; letter-spacing:2px;
+  color:#fff; text-shadow:0 1px 3px rgba(0,0,0,0.9);
 }
 #boss-rage-label-3d {
-  font-size:0.85rem; font-weight:900; letter-spacing:4px; color:#FF4444;
-  text-shadow:0 0 12px #FF0000; margin-top:6px; height:20px;
+  font-size:0.75rem; font-weight:900; letter-spacing:3px; color:#FF4444;
+  text-shadow:0 0 10px #FF0000; margin-top:4px; height:16px;
   opacity:0; transition:opacity 0.4s;
 }
-#screen-exercise.boss-active { position:relative; z-index:55; }
-#screen-exercise.boss-active .question-card {
-  background:rgba(0,0,0,0.78); backdrop-filter:blur(6px);
-  border:1px solid rgba(255,255,255,0.15);
+/* Exercise screen: empieza debajo del boss */
+#screen-exercise.boss-active {
+  padding-top: calc(42vh + 4px);
+  min-padding-top: 154px;
 }
+@supports (min-height: 1px) {
+  #screen-exercise.boss-active { padding-top: clamp(154px, calc(42vh + 4px), 324px); }
+}
+#screen-exercise.boss-active .question-card { background: var(--card-bg, #1a1a2e); }
 #screen-exercise.boss-active .submit-btn { position:relative; }
 #screen-exercise.boss-active .score-row  { position:relative; }
 @keyframes bossFloatUp {
@@ -3353,10 +3358,14 @@ function spawnBoss() {
   document.getElementById('boss-panel').style.display = 'none';
   document.getElementById('boss-bg').classList.add('active');
   document.getElementById('screen-exercise').classList.add('boss-active');
-  if (window.BOSS && !window.BOSS.isActive()) {
-    window.BOSS.init(document.getElementById('boss-canvas'), BOSS_MAX_HP);
-    window.BOSS.startMusic();
-  }
+  // Dar tiempo al CSS para aplicar el nuevo height antes de init
+  setTimeout(() => {
+    if (window.BOSS && !window.BOSS.isActive()) {
+      window.BOSS.init(document.getElementById('boss-canvas'), BOSS_MAX_HP);
+      window.BOSS.startMusic();
+    }
+    window.dispatchEvent(new Event('resize'));
+  }, 50);
   screenShake();
 }
 
