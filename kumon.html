@@ -1143,6 +1143,11 @@
 @supports (min-height: 1px) {
   #screen-exercise.boss-active { padding-top: clamp(184px, calc(55vh + 4px), 404px); }
 }
+/* iPad landscape: boss más compacto para dejar espacio a las preguntas */
+@media (orientation: landscape) and (max-height: 900px) {
+  #boss-bg.active { height: 44vh; min-height: 160px; max-height: 300px; }
+  #screen-exercise.boss-active { padding-top: clamp(164px, calc(44vh + 4px), 304px); }
+}
 #screen-exercise.boss-active .question-card { background: var(--card-bg, #1a1a2e); }
 #screen-exercise.boss-active .submit-btn { position:relative; }
 #screen-exercise.boss-active .score-row  { position:relative; }
@@ -4799,7 +4804,9 @@ window.BOSS={
       gltf.animations.forEach(clip=>{animations[clip.name]=mixer.clipAction(clip);});
       playAnim('Armature|Idle',true);gameState='idle';scheduleBehavior();
     });
-    window.addEventListener('resize',onResize);clock=new THREE.Clock();renderLoop();updateHPBar3d();
+    window.addEventListener('resize',onResize);
+    window.addEventListener('orientationchange',()=>setTimeout(onResize,200));
+    clock=new THREE.Clock();renderLoop();updateHPBar3d();
   },
   hit(hp,maxHp,crit=false){
     _curHp=hp;_maxHp=maxHp;updateHPBar3d();
