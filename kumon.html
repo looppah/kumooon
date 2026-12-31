@@ -678,6 +678,46 @@
     .question-text { font-size: clamp(5.5rem, 8vw, 7.5rem); }
   }
 
+  @media (min-width: 1024px) {
+    body { padding: 28px 40px; }
+    .screen { max-width: min(1000px, 93vw); }
+
+    /* Select */
+    .title { font-size: 5rem; }
+    .players { gap: 48px; }
+    .player-wrap { max-width: 320px; }
+    .player-btn { padding: 56px 32px; font-size: 1.9rem; gap: 24px; }
+    .player-btn .money-badge { font-size: 1.3rem; padding: 8px 22px; }
+    .supersister-btn { max-width: 420px; font-size: 1.3rem; padding: 20px; }
+
+    /* Exercise */
+    .question-card { padding: 64px 80px; margin-bottom: 32px; }
+    .question-text { font-size: clamp(6rem, 10vw, 9.5rem); }
+    .answer-input { width: 280px; font-size: 4.5rem; padding: 26px; }
+    .submit-btn { padding: 26px; font-size: 1.7rem; }
+    .score-row { gap: 20px; }
+    .score-box { padding: 20px 48px; }
+    .score-box .val { font-size: 3rem; }
+    .score-box .lbl { font-size: 1rem; }
+
+    /* Wheel / Prize */
+    .wheel-title { font-size: 3rem; }
+    .spin-btn { padding: 26px 88px; font-size: 1.9rem; }
+    .prize-amount { font-size: 5rem; }
+    .continue-btn { padding: 24px 72px; font-size: 1.4rem; }
+
+    /* Profile */
+    .profile-card { padding: 56px 64px; }
+    .profile-name { font-size: 3rem; }
+    .profile-money { font-size: 4.5rem; }
+    .stat-box .num { font-size: 2.5rem; }
+    .play-again-btn { padding: 26px; font-size: 1.6rem; }
+
+    /* Stats */
+    .kpi-val { font-size: 2.8rem; }
+    .problem-sum { font-size: 1.9rem; }
+  }
+
   /* MONEY RAIN */
   .money-drop {
     position: fixed; top: -50px; pointer-events: none; z-index: 1002;
