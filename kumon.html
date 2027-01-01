@@ -1386,7 +1386,7 @@
       inputmode="numeric" pattern="[0-9]*" autocomplete="off"
       onkeydown="handleKey(event)" oninput="clearFeedback()">
   </div>
-  <button class="submit-btn" id="submit-btn" onclick="checkAnswer()" ontouchend="event.preventDefault();setTimeout(checkAnswer,30)">Comprobar ✓</button>
+  <button class="submit-btn" id="submit-btn" onclick="checkAnswer()">Comprobar ✓</button>
   <div class="score-row">
     <div class="score-box">
       <div class="val" id="sess-correct" style="color:#22C55E">0</div>
