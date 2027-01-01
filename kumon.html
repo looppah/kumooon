@@ -2418,7 +2418,7 @@ function checkAnswer() {
   document.getElementById('submit-btn').textContent =
     state.currentQ < QUESTIONS_PER_SESSION - 1 ? 'Siguiente →' : 'Ver resultados 🎉';
 
-  input.focus(); // Dentro del gesto del usuario — iOS mantiene el teclado abierto
+  if (!USE_NUMPAD) input.focus();
   state.nextQTimer = setTimeout(nextQuestion, 1200);
 }
 
@@ -4823,7 +4823,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 let renderer,camera,scene,composer,bloom;
-let mixer,model,bossY=0,cameraBaseZ=0,cameraBaseY=0,cameraLookY=1;
+let mixer,model,bossY=0,cameraBaseZ=5,cameraBaseY=1.5,cameraLookY=1;
 let currentAnim='',currentBehavior='idle',behaviorTimer=2;
 let gameState='idle',cameraShake=0,shakeT=0;
 let isInitialized=false,animFrameId=null,clock,time=0;
@@ -5082,10 +5082,11 @@ window.BOSS={
   startMusic(){
     if(_musicStarted||!_prefBuf)return;_musicStarted=true;
     _musicCtx=new(window.AudioContext||window.webkitAudioContext)();
-    _musicCtx.decodeAudioData(_prefBuf.slice(0)).then(decoded=>{
+    const go=()=>{_musicCtx.decodeAudioData(_prefBuf.slice(0)).then(decoded=>{
       const gain=_musicCtx.createGain();gain.gain.value=.5;gain.connect(_musicCtx.destination);
       _musicSrc=_musicCtx.createBufferSource();_musicSrc.buffer=decoded;_musicSrc.loop=true;_musicSrc.connect(gain);_musicSrc.start(0);
-    }).catch(()=>{});
+    }).catch(()=>{});};
+    _musicCtx.state==='suspended'?_musicCtx.resume().then(go).catch(go):go();
   },
   stopMusic(){if(_musicSrc){try{_musicSrc.stop();}catch(e){}_musicSrc=null;}if(_musicCtx){_musicCtx.close().catch(()=>{});_musicCtx=null;}_musicStarted=false;},
   cleanup(){
