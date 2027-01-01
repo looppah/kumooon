@@ -791,25 +791,38 @@
   #intro-title {
     position: relative; z-index: 1;
     font-size: clamp(2.4rem, 8vw, 5.5rem); font-weight: 400;
-    letter-spacing: clamp(3px, 1.5vw, 8px); color: white;
-    text-shadow: 0 0 20px #8B5CF6, 0 0 50px #FF2D78, 0 0 90px #8B5CF6, 0 0 140px rgba(139,92,246,0.4);
-    perspective: 600px;
-    /* animation handled per-letter by JS */
+    letter-spacing: clamp(3px, 1.5vw, 8px);
+    color: #FFD700;
+    text-shadow: 0 0 10px #FFD700, 0 0 30px #F59E0B, 0 0 60px #F59E0B;
+    animation: titleAppear 0.7s cubic-bezier(0.34,1.56,0.64,1) 0.28s both,
+               neonTitle 3s ease-in-out 1.2s infinite alternate;
   }
-  @keyframes letterDrop {
-    0%   { transform: translateY(-70px) rotateX(90deg) scale(0.5); opacity: 0; filter: blur(5px); }
-    60%  { transform: translateY(6px) rotateX(-12deg) scale(1.1); opacity: 1; filter: blur(0); }
-    80%  { transform: translateY(-3px) rotateX(5deg) scale(0.97); }
-    100% { transform: translateY(0) rotateX(0deg) scale(1); opacity: 1; }
+  @keyframes titleAppear {
+    0%   { transform: translateY(-55px) scale(0.72); opacity: 0; }
+    65%  { transform: translateY(8px) scale(1.06); opacity: 1; }
+    82%  { transform: translateY(-4px) scale(0.98); }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
   }
 
   /* ── INTRO COINS ── */
   .intro-coin-wrap { position: relative; flex-shrink: 0; }
-  #intro-coin-left  { animation: coinFade 0.5s ease-out 0.6s both; }
-  #intro-coin-right { animation: coinFade 0.5s ease-out 0.8s both; }
-  @keyframes coinFade {
-    from { opacity: 0; }
-    to   { opacity: 1; }
+  #intro-coin-left  { animation: coinFlyLeft  0.85s cubic-bezier(0.34,1.56,0.64,1) 0.5s both,
+                                 neonCoin 3s ease-in-out 1.4s infinite alternate; }
+  #intro-coin-right { animation: coinFlyRight 0.85s cubic-bezier(0.34,1.56,0.64,1) 0.72s both,
+                                 neonCoin 3s ease-in-out 1.6s infinite alternate; }
+  @keyframes coinFlyLeft {
+    0%   { transform: translateX(-280px) rotate(-540deg) scale(0); opacity: 0; }
+    100% { transform: translateX(0) rotate(0deg) scale(1); opacity: 1; }
+  }
+  @keyframes coinFlyRight {
+    0%   { transform: translateX(280px) rotate(540deg) scale(0); opacity: 0; }
+    100% { transform: translateX(0) rotate(0deg) scale(1); opacity: 1; }
+  }
+  @keyframes neonCoin {
+    0%   { filter: drop-shadow(0 0 6px #FFD700) drop-shadow(0 0 18px #F59E0B); }
+    35%  { filter: drop-shadow(0 0 8px #FFB3D4) drop-shadow(0 0 22px #FF2D78); }
+    70%  { filter: drop-shadow(0 0 8px #C4B5FD) drop-shadow(0 0 22px #8B5CF6); }
+    100% { filter: drop-shadow(0 0 10px #FFD700) drop-shadow(0 0 28px #F59E0B); }
   }
   .intro-coin {
     width: clamp(52px,11vw,72px); height: clamp(52px,11vw,72px); border-radius: 50%;
@@ -4540,16 +4553,7 @@ function startSnow() {
 // ── INTRO ────────────────────────────────────────────────────────────────────
 
 function buildIntroTitle() {
-  const el = document.getElementById('intro-title');
-  const text = el.textContent.trim();
-  el.textContent = '';
-  [...text].forEach((char, i) => {
-    const span = document.createElement('span');
-    span.textContent = char === ' ' ? ' ' : char;
-    span.style.cssText = `display:inline-block;` +
-      `animation:letterDrop 0.55s cubic-bezier(0.34,1.56,0.64,1) ${0.28 + i * 0.085}s both;`;
-    el.appendChild(span);
-  });
+  // title animates as a whole via CSS — no per-letter spans (avoids Safari GPU compositing boxes)
 }
 
 function buildIntroStars() {
