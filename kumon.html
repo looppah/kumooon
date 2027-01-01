@@ -4279,9 +4279,14 @@ function showStats(player, backTo = 'screen-select') {
   // Problems list — filter by level if a specific level is selected
   const list = document.getElementById('problems-list');
   function keyMatchesLevel(key, lv) {
-    const a = parseInt(key.split('+')[0], 10);
-    if (lv === 'carry') return a >= 10;
-    return a < 10; // basic
+    const isMulti = key.includes('x');
+    if (lv === 'multiplication' || lv === 'multiplication_free') return isMulti;
+    if (lv === 'carry') return !isMulti && parseInt(key.split('+')[0], 10) >= 10;
+    return !isMulti && parseInt(key.split('+')[0], 10) < 10; // basic
+  }
+  function fmtKey(key) {
+    if (key.includes('x')) return key.replace('x', ' × ') + ' = ?';
+    return key.replace('+', ' + ') + ' = ?';
   }
   const levelFilter = _statsFilter !== 'all' ? _statsFilter : null;
   const mistakes = Object.entries(pd.mistakes || {})
@@ -4299,14 +4304,14 @@ function showStats(player, backTo = 'screen-select') {
     for (const [key, count] of mistakes) {
       shown.add(key);
       list.innerHTML += `<div class="problem-item">
-        <span class="problem-sum">${key.replace('+', ' + ')} = ?</span>
+        <span class="problem-sum">${fmtKey(key)}</span>
         <span class="problem-badge badge-wrong">❌ ${count} error${count > 1 ? 'es' : ''}</span>
       </div>`;
     }
     for (const [key, count] of slow) {
       if (shown.has(key)) continue;
       list.innerHTML += `<div class="problem-item">
-        <span class="problem-sum">${key.replace('+', ' + ')} = ?</span>
+        <span class="problem-sum">${fmtKey(key)}</span>
         <span class="problem-badge badge-slow">⚡ lenta ×${count}</span>
       </div>`;
     }
