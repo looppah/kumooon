@@ -4215,6 +4215,8 @@ function setStatsFilter(f) {
 }
 
 function showStats(player, backTo = 'screen-select') {
+  // Auto-select current level filter when switching players
+  if (_statsPlayer !== player) _statsFilter = state.data[player]?.level || 'all';
   _statsPlayer = player; _statsBack = backTo;
   const pd = state.data[player];
   const color = PLAYER_COLLAR[player];
@@ -4372,10 +4374,15 @@ function drawLineChart(canvasId, data, color, unit) {
   const d = data;
 
   if (d.length < 2) {
-    ctx.fillStyle = 'rgba(255,255,255,0.3)';
-    ctx.font = '12px Nunito, Segoe UI, sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,0.15)';
+    ctx.font = '11px Nunito, Segoe UI, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Juega más sesiones para ver la evolución', W / 2, H / 2);
+    ctx.fillText('Juega más sesiones para ver la evolución', W / 2, H - 12);
+    if (d.length === 1) {
+      ctx.fillStyle = color || '#A78BFA';
+      ctx.font = 'bold 2.8rem Nunito, Segoe UI, sans-serif';
+      ctx.fillText(d[0] + unit, W / 2, H / 2 + 12);
+    }
     canvas.onmousemove = canvas.onmouseleave = canvas.ontouchstart = canvas.ontouchmove = canvas.ontouchend = null;
     return;
   }
