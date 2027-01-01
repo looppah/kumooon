@@ -805,15 +805,11 @@
 
   /* ── INTRO COINS ── */
   .intro-coin-wrap { position: relative; flex-shrink: 0; }
-  #intro-coin-left  { animation: coinFlyLeft  0.85s cubic-bezier(0.34,1.56,0.64,1) 0.5s both; }
-  #intro-coin-right { animation: coinFlyRight 0.85s cubic-bezier(0.34,1.56,0.64,1) 0.72s both; }
-  @keyframes coinFlyLeft {
-    0%   { transform: translateX(-280px) rotate(-540deg) scale(0); opacity: 0; }
-    100% { transform: translateX(0) rotate(0deg) scale(1); opacity: 1; }
-  }
-  @keyframes coinFlyRight {
-    0%   { transform: translateX(280px) rotate(540deg) scale(0); opacity: 0; }
-    100% { transform: translateX(0) rotate(0deg) scale(1); opacity: 1; }
+  #intro-coin-left  { animation: coinFade 0.5s ease-out 0.6s both; }
+  #intro-coin-right { animation: coinFade 0.5s ease-out 0.8s both; }
+  @keyframes coinFade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
   }
   .intro-coin {
     width: clamp(52px,11vw,72px); height: clamp(52px,11vw,72px); border-radius: 50%;
