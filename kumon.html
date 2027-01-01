@@ -2376,6 +2376,7 @@ function checkAnswer() {
   const input = document.getElementById('answer-input');
   const val = parseInt(input.value, 10);
   const q = state.questions[state.currentQ];
+  const pd = state.data[state.player];
   const _isMulti = pd.level === 'multiplication' || pd.level === 'multiplication_free';
   const correct = _isMulti ? q.a * q.b : q.a + q.b;
 
@@ -2386,7 +2387,6 @@ function checkAnswer() {
 
   const card = document.getElementById('question-card');
   const feedback = document.getElementById('q-feedback');
-  const pd = state.data[state.player];
   const isCorrect = val === correct;
 
   if (isCorrect) {
