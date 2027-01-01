@@ -1754,6 +1754,8 @@ async function loadData() {
       if (pd.abandoned_log && !Array.isArray(pd.abandoned_log))
         pd.abandoned_log = Object.values(pd.abandoned_log);
       if (!pd.level) pd.level = 'basic';
+      if (pd.table_order && !Array.isArray(pd.table_order))
+        pd.table_order = Object.values(pd.table_order);
     }
   } catch {
     state.data = { paula: { ...DEFAULT_PLAYER }, lucia: { ...DEFAULT_PLAYER } };
