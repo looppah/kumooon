@@ -1235,10 +1235,17 @@
 .np-key:active { background: rgba(255,255,255,0.22); transform: scale(0.93); }
 .np-del { font-size: 1.6rem; background: rgba(255,80,80,0.15); border-color: rgba(255,80,80,0.25); }
 .np-ok  { background: linear-gradient(135deg,#22C55E,#16A34A); border-color: transparent; font-size: 1.5rem; }
+@media (max-width: 500px) {
+  .np-key { height: 56px; font-size: 1.75rem; }
+  .np-del { font-size: 1.4rem; }
+  .np-ok  { font-size: 1.35rem; }
+  #custom-numpad { padding: 8px 8px 14px; gap: 6px; }
+  .np-row { gap: 6px; }
+}
 @media (orientation: landscape) and (max-height: 900px) {
-  .np-key { height: 52px; font-size: 1.6rem; }
-  .np-del, .np-ok { font-size: 1.3rem; }
-  #custom-numpad { padding: 8px 12px 10px; gap: 6px; }
+  .np-key { height: 48px; font-size: 1.5rem; }
+  .np-del, .np-ok { font-size: 1.2rem; }
+  #custom-numpad { padding: 6px 12px 8px; gap: 5px; }
 }
 </style>
 </head>
@@ -1973,7 +1980,7 @@ function show(id) {
 }
 
 // ── CUSTOM NUMPAD (iPad / large touch screens) ─────────────────────────────
-const USE_NUMPAD = navigator.maxTouchPoints > 0 && window.screen.width >= 768;
+const USE_NUMPAD = navigator.maxTouchPoints > 0;
 const _npInput = document.getElementById('answer-input');
 const NP_H = 316;
 
