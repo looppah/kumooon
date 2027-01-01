@@ -1208,6 +1208,40 @@
   100% { transform:translate(-50%,-50%) scale(4.5); opacity:0; }
 }
 @keyframes bossSlashFade { 0% { opacity:1; } 100% { opacity:0; transform:scaleX(1.5); } }
+
+/* ── CUSTOM NUMPAD (iPad only) ── */
+#custom-numpad {
+  display: none;
+  position: fixed; bottom: 0; left: 0; right: 0;
+  z-index: 600;
+  background: #12122a;
+  border-top: 1px solid rgba(255,255,255,0.12);
+  padding: 10px 12px 16px;
+  gap: 8px;
+  flex-direction: column;
+  box-shadow: 0 -4px 24px rgba(0,0,0,0.5);
+}
+#custom-numpad.visible { display: flex; }
+.np-row { display: flex; gap: 8px; justify-content: center; }
+.np-key {
+  flex: 1; max-width: 130px; height: 68px;
+  background: rgba(255,255,255,0.09);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 14px;
+  color: #fff; font-size: 2rem; font-weight: 800;
+  font-family: 'Nunito', sans-serif;
+  cursor: pointer; touch-action: manipulation;
+  transition: background 0.08s, transform 0.08s;
+  -webkit-user-select: none; user-select: none;
+}
+.np-key:active { background: rgba(255,255,255,0.22); transform: scale(0.93); }
+.np-del { font-size: 1.6rem; background: rgba(255,80,80,0.15); border-color: rgba(255,80,80,0.25); }
+.np-ok  { background: linear-gradient(135deg,#22C55E,#16A34A); border-color: transparent; font-size: 1.5rem; }
+@media (orientation: landscape) and (max-height: 900px) {
+  .np-key { height: 52px; font-size: 1.6rem; }
+  .np-del, .np-ok { font-size: 1.3rem; }
+  #custom-numpad { padding: 8px 12px 10px; gap: 6px; }
+}
 </style>
 </head>
 <body>
@@ -1902,6 +1936,41 @@ function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   if (id === 'screen-select') animateHomeEntry();
+  numpadSync(id);
+}
+
+// ── CUSTOM NUMPAD (iPad / large touch screens) ─────────────────────────────
+const USE_NUMPAD = navigator.maxTouchPoints > 0 && window.screen.width >= 768;
+const _numpad  = document.getElementById('custom-numpad');
+const _npInput = document.getElementById('answer-input');
+const NP_H = 316; // approx numpad height in px
+
+if (USE_NUMPAD) {
+  _npInput.readOnly = true;
+  _npInput.style.caretColor = 'transparent';
+}
+
+function numpadSync(screenId) {
+  if (!USE_NUMPAD) return;
+  const show = screenId === 'screen-exercise';
+  _numpad.classList.toggle('visible', show);
+  const ex = document.getElementById('screen-exercise');
+  ex.style.paddingBottom = show ? (NP_H + 16) + 'px' : '';
+}
+
+function npTap(e, val) {
+  e.preventDefault();
+  if (_npInput.disabled) return;
+  if (val === 'del') {
+    _npInput.value = _npInput.value.slice(0, -1);
+    clearFeedback();
+  } else if (val === 'ok') {
+    checkAnswer();
+  } else {
+    if (_npInput.value.length >= 4) return;
+    _npInput.value += val;
+    clearFeedback();
+  }
 }
 
 function animateHomeEntry() {
@@ -2212,7 +2281,7 @@ async function startSession() {
   renderQuestion();
   show('screen-exercise');
   runCountdown(() => {
-    document.getElementById('answer-input').focus();
+    if (!USE_NUMPAD) document.getElementById('answer-input').focus();
   });
 
   // Partner widget — show in team mode, hide in solo
@@ -2259,7 +2328,7 @@ function renderQuestion() {
   state.isPaused = false;
   state.pausedElapsed = 0;
   state.questionStartTime = Date.now();
-  setTimeout(() => input.focus(), 50);
+  if (!USE_NUMPAD) setTimeout(() => input.focus(), 50);
   if (state.teamMode && state.currentQ === REPASO_START && !state.boss) {
     spawnBoss();
   }
@@ -2286,7 +2355,7 @@ function checkAnswer() {
   const q = state.questions[state.currentQ];
   const correct = q.a + q.b;
 
-  if (isNaN(val)) { input.focus(); return; }
+  if (isNaN(val)) { if (!USE_NUMPAD) input.focus(); return; }
 
   const elapsed = Math.min(state.pausedElapsed + (Date.now() - state.questionStartTime) / 1000, 20);
   state.answered = true;
@@ -3948,7 +4017,7 @@ function togglePause() {
     document.getElementById('pause-overlay').classList.remove('active');
     document.getElementById('pause-btn').textContent = '⏸';
     document.getElementById('answer-input').disabled = false;
-    document.getElementById('answer-input').focus();
+    if (!USE_NUMPAD) document.getElementById('answer-input').focus();
   } else {
     state.pausedElapsed += (Date.now() - state.questionStartTime) / 1000;
     state.isPaused = true;
@@ -4892,6 +4961,29 @@ window.BOSS={
 
 <div id="countdown-overlay">
   <div class="cd-num" id="cd-num"></div>
+</div>
+
+<div id="custom-numpad">
+  <div class="np-row">
+    <button class="np-key" ontouchstart="npTap(event,'7')">7</button>
+    <button class="np-key" ontouchstart="npTap(event,'8')">8</button>
+    <button class="np-key" ontouchstart="npTap(event,'9')">9</button>
+  </div>
+  <div class="np-row">
+    <button class="np-key" ontouchstart="npTap(event,'4')">4</button>
+    <button class="np-key" ontouchstart="npTap(event,'5')">5</button>
+    <button class="np-key" ontouchstart="npTap(event,'6')">6</button>
+  </div>
+  <div class="np-row">
+    <button class="np-key" ontouchstart="npTap(event,'1')">1</button>
+    <button class="np-key" ontouchstart="npTap(event,'2')">2</button>
+    <button class="np-key" ontouchstart="npTap(event,'3')">3</button>
+  </div>
+  <div class="np-row">
+    <button class="np-key np-del" ontouchstart="npTap(event,'del')">⌫</button>
+    <button class="np-key" ontouchstart="npTap(event,'0')">0</button>
+    <button class="np-key np-ok"  ontouchstart="npTap(event,'ok')">✓</button>
+  </div>
 </div>
 </body>
 </html>
