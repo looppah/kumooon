@@ -1727,8 +1727,10 @@ let state = {
 const DEFAULT_PLAYER = { money: 0, sessions: 0, total_correct: 0, total_wrong: 0, mistakes: {}, slow: {}, sessions_log: [], prizes_log: [], abandoned_log: [], streak: 0, last_played: null, level: 'basic', last_team_at: null };
 
 const LEVEL_LABELS = {
-  basic: { name: 'Básico',  desc: 'Sumas 1 dígito',    emoji: '➕' },
-  carry: { name: 'Llevada', desc: 'Sumas con llevada',  emoji: '🔢' },
+  basic:             { name: 'Básico',        desc: 'Sumas 1 dígito',    emoji: '➕' },
+  carry:             { name: 'Llevada',        desc: 'Sumas con llevada', emoji: '🔢' },
+  multiplication:    { name: 'Tablas',         desc: '4 tablas ordenadas',emoji: '✖️' },
+  multiplication_free:{ name: 'Tablas libre', desc: 'Todas mezcladas',   emoji: '🔀' },
 };
 
 async function loadData() {
@@ -1861,27 +1863,54 @@ function randomQuestion(level) {
     } while ((a % 10) + b <= 9);
     return { a, b, key: `${a}+${b}` };
   }
+  if (level === 'multiplication' || level === 'multiplication_free') {
+    const a = Math.floor(Math.random() * 10) + 1;
+    const b = Math.floor(Math.random() * 10) + 1;
+    return { a, b, key: `${a}x${b}` };
+  }
   const a = Math.floor(Math.random() * 9) + 1;
   const b = Math.floor(Math.random() * 9) + 1;
   return { a, b, key: `${a}+${b}` };
 }
 
+function parseKey(key) {
+  const sep = key.includes('x') ? 'x' : '+';
+  const [a, b] = key.split(sep).map(Number);
+  return { a, b, key };
+}
+
 function generateQuestions(pd) {
   const level = pd.level || 'basic';
+
+  // Multiplicación ordenada: 4 tablas en rotación circular, ×1–×10 en orden
+  if (level === 'multiplication') {
+    if (!pd.table_order || pd.table_order.length !== 10) {
+      pd.table_order = shuffle([1,2,3,4,5,6,7,8,9,10]);
+      pd.table_pos = 0;
+    }
+    if (typeof pd.table_pos !== 'number') pd.table_pos = 0;
+    const pos = pd.table_pos;
+    const tables = [0,1,2,3].map(i => pd.table_order[(pos + i) % 10]);
+    pd.table_pos = (pos + 4) % 10;
+    const qs = [];
+    for (const t of tables)
+      for (let f = 1; f <= 10; f++) qs.push({ a: t, b: f, key: `${t}x${f}` });
+    return qs; // exactamente 40
+  }
+
+  // Resto de niveles: repetición espaciada + relleno aleatorio
   const weighted = [];
   for (const [key, count] of Object.entries(pd.mistakes || {})) {
-    const [a, b] = key.split('+').map(Number);
-    for (let i = 0; i < Math.min(count, 3); i++) weighted.push({ a, b, key });
+    const q = parseKey(key);
+    for (let i = 0; i < Math.min(count, 3); i++) weighted.push(q);
   }
   for (const [key, count] of Object.entries(pd.slow || {})) {
-    const [a, b] = key.split('+').map(Number);
-    for (let i = 0; i < Math.min(count, 2); i++) weighted.push({ a, b, key });
+    const q = parseKey(key);
+    for (let i = 0; i < Math.min(count, 2); i++) weighted.push(q);
   }
   shuffle(weighted);
-
   const random = [];
   while (random.length < REPASO_START) random.push(randomQuestion(level));
-
   return shuffle([...weighted.slice(0, REPASO_START), ...random]).slice(0, REPASO_START);
 }
 
@@ -1907,7 +1936,7 @@ function buildRepasoTail() {
 
   const poolQuestions = [...pool.entries()]
     .sort((a, b) => a[1] - b[1])
-    .map(([key]) => { const [a, b] = key.split('+').map(Number); return { a, b, key }; });
+    .map(([key]) => parseKey(key));
 
   const tail = [];
   if (poolQuestions.length > 0) {
@@ -2304,7 +2333,9 @@ function renderQuestion() {
     document.getElementById('submit-btn').className = `submit-btn ${state.player}`;
   }
 
-  document.getElementById('q-text').textContent = `${q.a} + ${q.b} = ?`;
+  const _lvl = (state.data[state.player] || {}).level || 'basic';
+  const _op = (_lvl === 'multiplication' || _lvl === 'multiplication_free') ? '×' : '+';
+  document.getElementById('q-text').textContent = `${q.a} ${_op} ${q.b} = ?`;
   document.getElementById('q-feedback').textContent = '';
   document.getElementById('ex-counter').textContent = `${state.currentQ + 1}/${QUESTIONS_PER_SESSION}`;
 
@@ -2343,7 +2374,8 @@ function checkAnswer() {
   const input = document.getElementById('answer-input');
   const val = parseInt(input.value, 10);
   const q = state.questions[state.currentQ];
-  const correct = q.a + q.b;
+  const _isMulti = pd.level === 'multiplication' || pd.level === 'multiplication_free';
+  const correct = _isMulti ? q.a * q.b : q.a + q.b;
 
   if (isNaN(val)) { if (!USE_NUMPAD) input.focus(); return; }
 
