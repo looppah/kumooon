@@ -1941,21 +1941,22 @@ function show(id) {
 
 // ── CUSTOM NUMPAD (iPad / large touch screens) ─────────────────────────────
 const USE_NUMPAD = navigator.maxTouchPoints > 0 && window.screen.width >= 768;
-const _numpad  = document.getElementById('custom-numpad');
 const _npInput = document.getElementById('answer-input');
-const NP_H = 316; // approx numpad height in px
+const NP_H = 316;
 
 if (USE_NUMPAD) {
   _npInput.readOnly = true;
   _npInput.style.caretColor = 'transparent';
 }
 
+// _numpad div is below the script tag, so always look it up lazily
 function numpadSync(screenId) {
   if (!USE_NUMPAD) return;
-  const show = screenId === 'screen-exercise';
-  _numpad.classList.toggle('visible', show);
-  const ex = document.getElementById('screen-exercise');
-  ex.style.paddingBottom = show ? (NP_H + 16) + 'px' : '';
+  const pad = document.getElementById('custom-numpad');
+  if (!pad) return;
+  const isEx = screenId === 'screen-exercise';
+  pad.classList.toggle('visible', isEx);
+  document.getElementById('screen-exercise').style.paddingBottom = isEx ? (NP_H + 16) + 'px' : '';
 }
 
 function npTap(e, val) {
